@@ -34,12 +34,17 @@ public sealed record TourTotals(long DistanceMeters, long AscentMeters, long Des
 {
     public static TourTotals From(IEnumerable<Stage> stages)
     {
-        var list = stages.ToList();
-        return new TourTotals(
-            list.Sum(s => (long)s.DistanceMeters),
-            list.Sum(s => (long)s.AscentMeters),
-            list.Sum(s => (long)s.DescentMeters),
-            list.Sum(s => (long)s.DurationMinutes));
+        long distanceMeters = 0, ascentMeters = 0, descentMeters = 0, durationMinutes = 0;
+
+        foreach (var stage in stages)
+        {
+            distanceMeters += stage.DistanceMeters;
+            ascentMeters += stage.AscentMeters;
+            descentMeters += stage.DescentMeters;
+            durationMinutes += stage.DurationMinutes;
+        }
+
+        return new TourTotals(distanceMeters, ascentMeters, descentMeters, durationMinutes);
     }
 }
 

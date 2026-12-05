@@ -24,6 +24,7 @@ import {
   createStageBodyDistanceMetersMax,
   createStageBodyDurationMinutesMax,
 } from "@/lib/api/__generated__/index.zod";
+import { LodgeOptions } from "./lodge-options";
 
 /** The fields the API can report an error on, by JSON property name. */
 const fields = [
@@ -79,19 +80,6 @@ export function StageForm() {
     getFieldError(createStage.error, field),
   );
 
-  const lodgeOptions = (
-    <>
-      <option value="" disabled>
-        {lodges.isPending ? "Loading lodges…" : "Choose a lodge"}
-      </option>
-      {lodges.data?.map((lodge) => (
-        <option key={lodge.id} value={lodge.id}>
-          {lodge.name}
-        </option>
-      ))}
-    </>
-  );
-
   // valueAsNumber: the inputs hold text, the API takes numbers. An empty input
   // becomes NaN, which the Zod schema rejects.
   return (
@@ -107,12 +95,12 @@ export function StageForm() {
     >
       <Field label="From lodge" error={errors.fromLodgeId?.message}>
         <Select required {...register("fromLodgeId")}>
-          {lodgeOptions}
+          <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
         </Select>
       </Field>
       <Field label="To lodge" error={errors.toLodgeId?.message}>
         <Select required {...register("toLodgeId")}>
-          {lodgeOptions}
+          <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
         </Select>
       </Field>
       <Field label="Distance (m)" error={errors.distanceMeters?.message}>
