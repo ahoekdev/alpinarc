@@ -37,7 +37,7 @@ just web   # http://localhost:3000
 
 The lodges page (http://localhost:3000/lodges) lists the lodges and has a form to add one. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
-The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`.
+The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`. [API-PROXY.md](API-PROXY.md) explains the proxy and how the API finds the client IP.
 
 ## Common tasks
 
@@ -75,7 +75,7 @@ The repo has no Railway config file, so the settings below are the record of how
 - Postgres must stay on version 18, because the tables use `DEFAULT uuidv7()`. Don't switch the image to `:latest`.
 - `Postgres` and `api` have no public domain or TCP proxy and are only reachable over Railway's private network. `web` (target port 3000) has the default `*.up.railway.app` domain.
 - The browser reaches the API only through the web app: Next forwards `/api/*` to `API_URL`, the API's private address. So the API needs no CORS.
-- The API reads the client IP from the last `X-Forwarded-For` entry, which Railway's edge adds and Next's rewrite passes on, and only trusts it from private addresses (`AddRailwayForwardedHeaders`).
+- The API reads the client IP from the first `X-Forwarded-For` entry, and only trusts the header from private addresses (`UseRailwayForwardedHeaders`). Railway's edge replaces any `X-Forwarded-For` the client sends with "client IP, edge address", and Next's rewrite passes it on unchanged (checked on 2026-12-06). If Railway ever starts appending to the client's header instead, the first entry could be spoofed.
 - All three services run in EU West (`europe-west4`).
 - Railway only calls the healthcheck while a deploy rolls out, to decide whether to switch traffic to the new version. With `/health/ready`, an API version that can't reach the database never goes live.
 - **Wait for CI** is on for `api` and `web` (in the service settings in the Railway dashboard).
