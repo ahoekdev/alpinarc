@@ -24,8 +24,7 @@ Run these from the repo root:
 
 ```bash
 just setup     # create .env files, install npm, NuGet packages and .NET tools
-just db        # start Postgres
-just mail      # start Mailpit, which catches the API's emails
+just services  # start Postgres and Mailpit
 just migrate   # apply database migrations
 ```
 
@@ -38,7 +37,7 @@ just web   # http://localhost:3000
 
 The lodges page (http://localhost:3000/lodges) lists the lodges and has a form to add one. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
-In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: start it with `just mail` and read them at http://localhost:8025. Without Mailpit the API still runs, but logs an error for each email it can't send. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
+In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
 
 The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`. [API-PROXY.md](API-PROXY.md) explains the proxy and how the API finds the client IP.
 
@@ -51,8 +50,7 @@ Run `just` to list every recipe.
 | Run all CI checks | `just check` (or `just check-api`, `just check-web`) |
 | Format API and web code | `just format` |
 | Regenerate API client | `just generate-api` |
-| Stop Postgres | `just db-down` |
-| Stop Mailpit | `just mail-down` |
+| Stop Postgres and Mailpit | `just services-down` |
 | Apply database migrations | `just migrate` |
 | Create a database migration | `just migration NAME` |
 
