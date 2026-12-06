@@ -9,7 +9,7 @@ A web application with a Next.js frontend and a .NET backend.
 | `web/` | Next.js app (TypeScript, App Router, CSS Modules) |
 | `api/` | ASP.NET Core Web API (.NET 10, controllers) |
 
-Local services such as Postgres run through Docker Compose.
+Local services (Postgres, and Mailpit for email) run through Docker Compose.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ Run these from the repo root:
 
 ```bash
 just setup     # create .env files, install npm, NuGet packages and .NET tools
-just db        # start Postgres
+just db        # start Postgres and Mailpit
 just migrate   # apply database migrations
 ```
 
@@ -37,6 +37,8 @@ just web   # http://localhost:3000
 
 The lodges page (http://localhost:3000/lodges) lists the lodges and has a form to add one. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
+In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
+
 The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`. [API-PROXY.md](API-PROXY.md) explains the proxy and how the API finds the client IP.
 
 ## Common tasks
@@ -48,13 +50,26 @@ Run `just` to list every recipe.
 | Run all CI checks | `just check` (or `just check-api`, `just check-web`) |
 | Format API and web code | `just format` |
 | Regenerate API client | `just generate-api` |
-| Stop Postgres | `just db-down` |
+| Stop Postgres and Mailpit | `just db-down` |
 | Apply database migrations | `just migrate` |
 | Create a database migration | `just migration NAME` |
 
 Migrations live in `api/src/Alpinarc.Api/Data/Migrations/` and are applied explicitly with `just migrate`, never on API startup. In production they run as Railway's pre-deploy command (see [Migrations](#migrations) under Deployment).
 
 The API tests start their own throwaway Postgres container (Testcontainers), so Docker must be running for `just check` and `just check-api`.
+
+## Accounts
+
+The API has user accounts (ASP.NET Core Identity), with a session cookie rather than bearer tokens:
+
+- Anyone can sign up with an email address and a password of 12 to 128 characters (no composition rules). The address has to be confirmed through the emailed link before signing in.
+- The session cookie, `alpinarc.session`, is HttpOnly, Secure and `SameSite=Lax`, and lasts 14 days, sliding. Browsers and curl keep Secure cookies on `http://localhost` too. A password reset ends the account's other sessions within 30 minutes (when Identity rechecks the security stamp).
+- Five wrong passwords lock an account for five minutes. Login, register and the email endpoints are also rate-limited per client IP (`RateLimiting:LoginsPerMinute`, `RateLimiting:AccountEmailsPerMinute`).
+- Admins are the addresses in `Auth:AdminEmails`: once confirmed, they get the `Admin` role when they sign in. There are no role tables.
+- CSRF protection is the `SameSite=Lax` cookie plus JSON-only endpoints and no GET that changes state. There are no antiforgery tokens.
+- The Data Protection keys, which sign the cookies and the emailed codes, are stored in Postgres (`data_protection_keys`), so a deploy doesn't sign everyone out or break the links still in inboxes.
+
+`api/src/Alpinarc.Api/Alpinarc.Api.http` walks through the account endpoints.
 
 Building the API writes its OpenAPI document to `api/openapi/alpinarc-api.json`. Orval reads that file and generates the typed client into `web/lib/api/__generated__/`.
 
@@ -87,12 +102,20 @@ The repo has no Railway config file, so the settings below are the record of how
 | `api` | `ConnectionStrings__Alpinarc` | `Host=${{Postgres.PGHOST}};Port=${{Postgres.PGPORT}};Database=${{Postgres.PGDATABASE}};Username=${{Postgres.PGUSER}};Password=${{Postgres.PGPASSWORD}};Gss Encryption Mode=Disable` |
 | `api` | `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `api` | `PORT` | `8080` |
+| `api` | `Web__BaseUrl` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `api` | `Auth__AdminEmails__0` | the first admin's address (more as `__1`, `__2`, ...) |
+| `api` | `Email__Provider` | `Resend` |
+| `api` | `Email__From` | the sender, such as `Alpinarc <noreply@example.com>` |
+| `api` | `Email__Resend__ApiKey` | the Resend API key (secret) |
 | `web` | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080` |
 | `web` | `PORT` | `3000` |
 
 - The values are Railway reference variables, so the services stay linked without copying values by hand. The database password only exists in Railway.
 - `ConnectionStrings__Alpinarc` uses Npgsql's key-value format, because Npgsql doesn't accept the `postgresql://` URL in `DATABASE_URL`. `Gss Encryption Mode=Disable` stops Npgsql from trying Kerberos encryption, which the API image has no library for (it logs a harmless `libgssapi_krb5.so.2` error otherwise).
 - `API_URL` is fixed into the build, because Next writes rewrite destinations into it. After changing it, `web` needs a new build (redeploy), not a restart. It's server-only: the browser never sees it, and the build doesn't call it (the private network isn't available during builds).
+- `Web__BaseUrl` is where the links in emails point. The API checks `Web__*`, `Auth__*` and `Email__*` at startup, so a deploy with a missing or invalid value fails instead of going live.
+- Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month. Until there's a verified domain, Resend only delivers to the address of the Resend account, and `Email__From` has to be `onboarding@resend.dev`; so that address is also the first admin.
+- **Before launching public sign-up**, verify a domain in Resend (with its SPF and DKIM DNS records) and send from it. Check then whether Resend can keep the domain's data in an EU region.
 - Both images listen on `PORT`. It's set explicitly to match each domain's target port, rather than relying on Railway's port detection.
 
 ### Migrations

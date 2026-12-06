@@ -12,11 +12,11 @@ setup:
     dotnet restore api/Alpinarc.slnx
     cd api && dotnet tool restore
 
-# Start Postgres in the background
+# Start Postgres and Mailpit in the background
 db:
     docker compose up -d
 
-# Stop Postgres (data is kept in the named volume)
+# Stop Postgres and Mailpit (the database is kept in the named volume)
 db-down:
     docker compose down
 

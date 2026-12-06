@@ -1,11 +1,21 @@
+using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Lodges;
 using Alpinarc.Api.Stages;
 using Alpinarc.Api.Tours;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Alpinarc.Api.Data;
 
-public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> options) : DbContext(options)
+/// <summary>
+/// The app's database. Identity's user tables come from <see cref="IdentityUserContext{TUser, TKey}"/>
+/// (no role tables: admins come from configuration), and the Data Protection keys are stored here
+/// so they survive deploys.
+/// </summary>
+public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> options)
+    : IdentityUserContext<User, Guid>(options), IDataProtectionKeyContext
 {
     /// <summary>
     /// Compares text ignoring case ("Foo" equals "foo") but not accents. Non-deterministic ICU
@@ -19,11 +29,20 @@ public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> option
 
     public DbSet<Tour> Tours => Set<Tour>();
 
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     // Each entity is configured in its own IEntityTypeConfiguration<T> class next to the entity.
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.HasCollation(
+        base.OnModelCreating(builder);
+
+        // Plain table names instead of Identity's AspNet* ones.
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+
+        builder.HasCollation(
             CaseInsensitiveCollation, locale: "und-u-ks-level2", provider: "icu", deterministic: false);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AlpinarcDbContext).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(AlpinarcDbContext).Assembly);
     }
 }
