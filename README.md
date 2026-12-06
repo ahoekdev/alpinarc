@@ -75,7 +75,7 @@ The repo has no Railway config file, so the settings below are the record of how
 - Postgres must stay on version 18, because the tables use `DEFAULT uuidv7()`. Don't switch the image to `:latest`.
 - `Postgres` and `api` have no public domain or TCP proxy and are only reachable over Railway's private network. `web` (target port 3000) has the default `*.up.railway.app` domain.
 - The browser reaches the API only through the web app: Next forwards `/api/*` to `API_URL`, the API's private address. So the API needs no CORS.
-- The API reads the client IP from the last `X-Forwarded-For` entry, which Railway's edge adds and Next's rewrite passes on, and only trusts it from private addresses (`AddRailwayForwardedHeaders`).
+- The API reads the client IP from the first `X-Forwarded-For` entry, and only trusts the header from private addresses (`UseRailwayForwardedHeaders`). Railway's edge replaces any `X-Forwarded-For` the client sends with "client IP, edge address", and Next's rewrite passes it on unchanged (checked on 2026-12-06). If Railway ever starts appending to the client's header instead, the first entry could be spoofed.
 - All three services run in EU West (`europe-west4`).
 - Railway only calls the healthcheck while a deploy rolls out, to decide whether to switch traffic to the new version. With `/health/ready`, an API version that can't reach the database never goes live.
 - **Wait for CI** is on for `api` and `web` (in the service settings in the Railway dashboard).

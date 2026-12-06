@@ -4,13 +4,13 @@ namespace Alpinarc.Api.Setup;
 
 /// <summary>
 /// TEMPORARY: checks on Railway that the client IP comes through the edge and Next's rewrite as
-/// expected, by logging what arrived and what UseForwardedHeaders made of it. Remove once checked.
+/// expected, by logging what arrived and what UseRailwayForwardedHeaders made of it. Remove once checked.
 /// </summary>
 public static partial class ForwardedHeadersCheck
 {
     extension(WebApplication app)
     {
-        /// <summary>Call before UseForwardedHeaders, so the raw headers are seen first.</summary>
+        /// <summary>Call before UseRailwayForwardedHeaders, so the raw headers are seen first.</summary>
         public void UseForwardedHeadersCheck()
         {
             var logger = app.Services.GetRequiredService<ILoggerFactory>()
