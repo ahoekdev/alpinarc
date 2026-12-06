@@ -24,6 +24,7 @@ builder.Services.AddApiRateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseForwardedHeadersCheck(); // TEMPORARY, see ForwardedHeadersCheck
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
