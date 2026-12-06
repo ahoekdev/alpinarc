@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Alpinarc.Api.Setup;
@@ -8,18 +9,28 @@ public static class RateLimitPolicies
     /// <summary>Anonymous write endpoints, limited per minute by <c>RateLimiting:WritesPerMinute</c>.</summary>
     public const string Writes = "writes";
 
+    /// <summary>Password checks (login, delete account), per client IP by <c>RateLimiting:LoginsPerMinute</c>.</summary>
+    public const string Login = "login";
+
+    /// <summary>
+    /// Account endpoints that send email or take a code from one (register, resend confirmation,
+    /// forgot and reset password), per client IP by <c>RateLimiting:AccountEmailsPerMinute</c>.
+    /// </summary>
+    public const string AccountEmails = "account-emails";
+
     extension(IServiceCollection services)
     {
         /// <summary>
         /// The write endpoints are anonymous until there is authentication, so they share one
-        /// fixed-window limit. RemoteIpAddress is the real client IP (see
-        /// <see cref="ForwardedHeadersExtensions"/>), so a policy that has to be per client, such as
-        /// the auth endpoints', can partition by it.
+        /// fixed-window limit. The auth endpoints are limited per client: RemoteIpAddress is the
+        /// real client IP (see <see cref="ForwardedHeadersExtensions"/>).
         /// Rejected requests get a 429, which UseStatusCodePages turns into ProblemDetails.
         /// </summary>
         public IServiceCollection AddApiRateLimiting(IConfiguration configuration)
         {
             var writesPerMinute = configuration.GetValue<int>("RateLimiting:WritesPerMinute");
+            var loginsPerMinute = configuration.GetValue<int>("RateLimiting:LoginsPerMinute");
+            var accountEmailsPerMinute = configuration.GetValue<int>("RateLimiting:AccountEmailsPerMinute");
             return services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -28,7 +39,18 @@ public static class RateLimitPolicies
                     limiter.PermitLimit = writesPerMinute;
                     limiter.Window = TimeSpan.FromMinutes(1);
                 });
+                options.AddPolicy(Login, context => PerClientIp(context, loginsPerMinute));
+                options.AddPolicy(AccountEmails, context => PerClientIp(context, accountEmailsPerMinute));
             });
         }
     }
+
+    private static RateLimitPartition<string> PerClientIp(HttpContext context, int permitsPerMinute) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permitsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+            });
 }

@@ -24,3 +24,86 @@ Content-Type: application/json
 GET {{baseUrl}}/openapi/v1.json
 
 ###
+
+# Accounts. The session cookie is Secure; browsers and curl still keep it on http://localhost,
+# because they treat localhost as secure. Emails arrive in Mailpit:
+# http://localhost:8025. Copy userId and code from the link in the email.
+
+@email = someone@example.com
+@password = correct horse battery
+
+POST {{baseUrl}}/account/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+
+POST {{baseUrl}}/account/confirm-email
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000000",
+  "code": "from the link in the email"
+}
+
+###
+
+POST {{baseUrl}}/account/resend-confirmation
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+###
+
+POST {{baseUrl}}/account/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+
+GET {{baseUrl}}/account/me
+
+###
+
+POST {{baseUrl}}/account/logout
+
+###
+
+POST {{baseUrl}}/account/forgot-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+###
+
+POST {{baseUrl}}/account/reset-password
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000000",
+  "code": "from the link in the email",
+  "newPassword": "a brand new password"
+}
+
+###
+
+POST {{baseUrl}}/account/delete
+Content-Type: application/json
+
+{
+  "password": "{{password}}"
+}
+
+###

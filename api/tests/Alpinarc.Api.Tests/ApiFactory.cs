@@ -1,6 +1,8 @@
 using Alpinarc.Api.Data;
+using Alpinarc.Api.Email;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -25,11 +27,25 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await db.Database.MigrateAsync();
     }
 
+    /// <summary>The one address in <c>Auth:AdminEmails</c>.</summary>
+    public const string AdminEmail = "admin@alpinarc.test";
+
+    // Set here rather than read from appsettings.Development.json, so that tests that run the
+    // API in the Production environment start too.
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseSetting("ConnectionStrings:Alpinarc", _postgres.GetConnectionString())
-        // Every test shares this one limit, so keep it out of the way. RateLimitingTests
-        // sets a low limit to test it.
-        .UseSetting("RateLimiting:WritesPerMinute", "10000");
+        // Every test shares these limits, so keep them out of the way. RateLimitingTests
+        // sets low limits to test them.
+        .UseSetting("RateLimiting:WritesPerMinute", "10000")
+        .UseSetting("RateLimiting:LoginsPerMinute", "10000")
+        .UseSetting("RateLimiting:AccountEmailsPerMinute", "10000")
+        .UseSetting("Auth:AdminEmails:0", AdminEmail)
+        .UseSetting("Web:BaseUrl", "https://web.alpinarc.test")
+        .UseSetting("Email:Provider", "Smtp")
+        .UseSetting("Email:From", "Alpinarc <noreply@alpinarc.test>")
+        .UseSetting("Email:Smtp:Host", "localhost")
+        // Each app instance (including those from WithWebHostBuilder) gets its own fake sender.
+        .ConfigureTestServices(services => services.AddSingleton<IEmailSender, FakeEmailSender>());
 
     // xunit v3's IAsyncLifetime disposes through IAsyncDisposable, which the factory implements.
     public override async ValueTask DisposeAsync()
