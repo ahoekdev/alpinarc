@@ -12,7 +12,8 @@ export default defineConfig({
       httpClient: "fetch",
       clean: true,
       formatter: "prettier",
-      baseUrl: { runtime: "process.env.NEXT_PUBLIC_API_URL" },
+      // Relative, so every call goes to this origin and the rewrite in next.config.ts.
+      baseUrl: "/api",
       override: {
         fetch: {
           includeHttpResponseReturnType: false,

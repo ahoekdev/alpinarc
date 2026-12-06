@@ -12,8 +12,9 @@ public static class RateLimitPolicies
     {
         /// <summary>
         /// The write endpoints are anonymous until there is authentication, so they share one
-        /// fixed-window limit. It isn't partitioned by client IP, because X-Forwarded-For is trusted
-        /// from any proxy (see <see cref="ForwardedHeadersExtensions"/>) and so can be spoofed.
+        /// fixed-window limit. RemoteIpAddress is the real client IP (see
+        /// <see cref="ForwardedHeadersExtensions"/>), so a policy that has to be per client, such as
+        /// the auth endpoints', can partition by it.
         /// Rejected requests get a 429, which UseStatusCodePages turns into ProblemDetails.
         /// </summary>
         public IServiceCollection AddApiRateLimiting(IConfiguration configuration)

@@ -1,8 +1,9 @@
 # Web image. Build context: the repo root, so Orval can read api/openapi/.
-#   docker build -f web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://localhost:5033 -t alpinarc-web .
+#   docker build -f web/Dockerfile --build-arg API_URL=http://host.docker.internal:8080 -t alpinarc-web .
 #
-# NEXT_PUBLIC_API_URL is fixed into the client bundle at build time, so changing it
-# needs a new build, not a restart.
+# API_URL is where /api/* is forwarded to (the API's private address on Railway). Next fixes
+# rewrite destinations into the build, so changing it needs a new build, not a restart. It
+# isn't sent to the browser, and the build doesn't call it.
 
 FROM node:26-slim AS deps
 WORKDIR /repo/web
@@ -16,7 +17,7 @@ COPY web/ web/
 COPY --from=deps /repo/web/node_modules web/node_modules
 WORKDIR /repo/web
 # Railway only passes a service variable to the build when it's declared as an ARG.
-ARG NEXT_PUBLIC_API_URL
+ARG API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 # public/ is empty and so not in git; create it so the runtime stage can copy it.
 RUN mkdir -p public \
