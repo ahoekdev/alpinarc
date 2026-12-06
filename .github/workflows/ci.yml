@@ -49,6 +49,9 @@ jobs:
     defaults:
       run:
         working-directory: web
+    env:
+      # next.config.ts needs it for the /api rewrite (typegen and build); CI never calls the API.
+      API_URL: http://localhost:5033
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

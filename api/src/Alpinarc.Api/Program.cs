@@ -20,11 +20,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddApiHealthChecks();
 builder.Services.AddRailwayForwardedHeaders();
-builder.Services.AddWebCors();
 builder.Services.AddApiRateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseForwardedHeadersCheck(); // TEMPORARY, see ForwardedHeadersCheck
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -36,7 +36,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseWebCors();
 app.UseRateLimiter();
 
 app.MapApiHealthChecks();
