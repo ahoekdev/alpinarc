@@ -37,7 +37,7 @@ just web   # http://localhost:3000
 
 The lodges page (http://localhost:3000/lodges) lists the lodges and has a form to add one. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
-The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`.
+The browser only talks to the web app. Next forwards `/api/*` to the API (`API_URL` in `web/.env.local`) and drops the `/api` prefix, so `http://localhost:3000/api/lodges` is the API's `/lodges`. The API has no CORS, and in production it's only reachable through that `/api`. [API-PROXY.md](API-PROXY.md) explains the proxy and how the API finds the client IP.
 
 ## Common tasks
 
