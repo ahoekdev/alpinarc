@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button/button";
@@ -35,12 +36,18 @@ type TourFormValues = z.infer<typeof TourFormValues>;
 
 export function TourForm() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const stages = useListStages();
 
   const createTour = useCreateTour({
     mutation: {
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: getListToursQueryKey() }),
+      // Back to the list, which loads the new item.
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: getListToursQueryKey(),
+        });
+        router.push("/tours");
+      },
     },
   });
 
@@ -48,7 +55,6 @@ export function TourForm() {
     register,
     control,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm({
@@ -88,7 +94,6 @@ export function TourForm() {
         },
       },
       {
-        onSuccess: () => reset(),
         onError: (error) => {
           for (const [field, message] of apiErrors(error)) {
             setError(field, { message });

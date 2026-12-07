@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form/form";
 import { Button } from "@/components/ui/button/button";
@@ -17,18 +18,23 @@ import {
 
 export function LodgeForm() {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const createLodge = useCreateLodge({
     mutation: {
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: getListLodgesQueryKey() }),
+      // Back to the list, which loads the new item.
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: getListLodgesQueryKey(),
+        });
+        router.push("/lodges");
+      },
     },
   });
 
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm({
@@ -40,7 +46,6 @@ export function LodgeForm() {
     createLodge.mutate(
       { data },
       {
-        onSuccess: () => reset(),
         // Show the API's message on the field, e.g. when the name is taken.
         // React Hook Form clears it again once the name is edited.
         onError: (error) => {

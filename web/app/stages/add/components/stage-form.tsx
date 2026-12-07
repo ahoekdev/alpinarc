@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button/button";
 import { Field } from "@/components/ui/field/field";
@@ -38,19 +39,24 @@ const fields = [
 
 export function StageForm() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const lodges = useListLodges();
 
   const createStage = useCreateStage({
     mutation: {
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: getListStagesQueryKey() }),
+      // Back to the list, which loads the new item.
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: getListStagesQueryKey(),
+        });
+        router.push("/stages");
+      },
     },
   });
 
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm({
@@ -62,7 +68,6 @@ export function StageForm() {
     createStage.mutate(
       { data },
       {
-        onSuccess: () => reset(),
         // Show the API's messages on their fields, e.g. when both lodges are the same.
         onError: (error) => {
           for (const field of fields) {
