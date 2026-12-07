@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddAccounts();
+builder.Services.AddEmail();
 // Key validation errors by JSON property name ("name", not "Name"), as the web forms expect.
 builder.Services.AddControllers(options =>
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
@@ -19,13 +21,12 @@ builder.Services.AddOpenApi();
 // that the OpenAPI document promises, instead of an empty body.
 builder.Services.AddProblemDetails();
 builder.Services.AddApiHealthChecks();
-builder.Services.AddRailwayForwardedHeaders();
 builder.Services.AddApiRateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseForwardedHeadersCheck(); // TEMPORARY, see ForwardedHeadersCheck
-app.UseForwardedHeaders();
+app.UseRailwayForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -36,6 +37,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapApiHealthChecks();
