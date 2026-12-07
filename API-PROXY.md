@@ -189,9 +189,9 @@ Requests sent on 2026-12-06 to `https://alpine-arc.eu/api/lodges`, from `62.251.
 
 All three arrived with `X-Forwarded-Proto: https`.
 
-`ForwardedHeadersCheck` is temporary: it stays for one deploy of the #30 fix, to confirm the client IP, and is removed after that. To check again later:
+After the #30 fix was deployed, the same logs showed the API taking the first entry as the client IP (`62.251.56.8`, checked on 2026-12-07), and `ForwardedHeadersCheck` was removed. To check again later:
 
-1. Restore it from commit `f3571cc` (`api/src/Alpinarc.Api/Setup/ForwardedHeadersCheck.cs` and its line in `Program.cs`, before the forwarded-headers middleware), and deploy.
+1. Restore it from commit `22be390` (`api/src/Alpinarc.Api/Setup/ForwardedHeadersCheck.cs` and its line in `Program.cs`, `app.UseForwardedHeadersCheck();` before `app.UseRailwayForwardedHeaders();`), and deploy.
 2. Send a request with a spoofed header from a machine whose public IP you know:
 
    ```bash
@@ -244,3 +244,4 @@ The API tests start Postgres with Testcontainers, so they need Docker. In a clou
 | [#30](https://github.com/ahoekdev/alpinarc/issues/30) | Plan: read the client IP from the first entry |
 | [#31](https://github.com/ahoekdev/alpinarc/pull/31) | `UseRailwayForwardedHeaders` replaces the built-in middleware |
 | 2026-12-06 | Railway: the `api` public domain and the `Cors__AllowedOrigins__*` variables removed (both left over from #24) |
+| 2026-12-07 | The production logs confirmed the client IP after #31; the temporary `ForwardedHeadersCheck` removed |
