@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddAccounts();
+builder.Services.AddEmail();
 // Key validation errors by JSON property name ("name", not "Name"), as the web forms expect.
 builder.Services.AddControllers(options =>
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
@@ -35,6 +37,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapApiHealthChecks();

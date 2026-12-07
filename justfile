@@ -12,12 +12,13 @@ setup:
     dotnet restore api/Alpinarc.slnx
     cd api && dotnet tool restore
 
-# Start Postgres in the background
-db:
+# Start the local services in the background: Postgres, and Mailpit, which catches the
+# API's emails (inbox on http://localhost:8025)
+services:
     docker compose up -d
 
-# Stop Postgres (data is kept in the named volume)
-db-down:
+# Stop the local services (the database is kept in the named volume, the caught emails are lost)
+services-down:
     docker compose down
 
 # Apply database migrations to the local database
