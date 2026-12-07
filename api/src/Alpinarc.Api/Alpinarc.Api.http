@@ -12,6 +12,7 @@ GET {{baseUrl}}/lodges
 
 ###
 
+# Adding needs an admin session: log in below with an address in Auth:AdminEmails first.
 POST {{baseUrl}}/lodges
 Content-Type: application/json
 

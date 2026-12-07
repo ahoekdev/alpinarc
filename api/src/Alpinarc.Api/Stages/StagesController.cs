@@ -1,5 +1,7 @@
+using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Data;
 using Alpinarc.Api.Setup;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -44,12 +46,15 @@ public class StagesController(AlpinarcDbContext db) : ControllerBase
         return stage;
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     [EndpointName("CreateStage")]
     [EnableRateLimiting(RateLimitPolicies.Writes)]
     [Consumes("application/json")]
     [ProducesResponseType<StageResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<StageResponse>> Create(
         CreateStageRequest request, CancellationToken cancellationToken)

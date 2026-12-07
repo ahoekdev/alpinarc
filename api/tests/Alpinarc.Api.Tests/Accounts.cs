@@ -1,5 +1,7 @@
+using System.Net;
 using System.Net.Http.Json;
 using Alpinarc.Api.Email;
+using Alpinarc.Api.Setup;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,9 +44,54 @@ internal static class Accounts
         {
             var client = api.CreateHttpsClient();
             email = await api.RegisterConfirmed(client, email);
-            var login = await client.PostAsJsonAsync("/account/login", new { email, password = Password }, TestRun.Token);
-            login.EnsureSuccessStatusCode();
+            await Login(client, email);
             return (client, email);
         }
+
+        /// <summary>
+        /// A client signed in as <see cref="ApiFactory.AdminEmail"/>. The account is registered the
+        /// first time any test asks for it; every test shares the database, so later calls only log in.
+        /// </summary>
+        public async Task<HttpClient> AdminClient()
+        {
+            var client = api.CreateHttpsClient();
+            await api.LoginAsAdmin(client);
+            return client;
+        }
+
+        /// <summary>
+        /// The admin's session cookie as a <c>Cookie</c> header value, for a request a client
+        /// wouldn't send it on by itself, such as one over http (the cookie is Secure).
+        /// </summary>
+        public async Task<string> AdminCookie()
+        {
+            using var client = api.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost"),
+                HandleCookies = false,
+            });
+            var login = await api.LoginAsAdmin(client);
+            var setCookie = login.Headers.GetValues("Set-Cookie")
+                .Single(cookie => cookie.StartsWith(IdentityExtensions.SessionCookieName + "=", StringComparison.Ordinal));
+            return setCookie.Split(';')[0];
+        }
+
+        private async Task<HttpResponseMessage> LoginAsAdmin(HttpClient client)
+        {
+            var login = await PostLogin(client, ApiFactory.AdminEmail);
+            if (login.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await api.RegisterConfirmed(client, ApiFactory.AdminEmail);
+                login = await PostLogin(client, ApiFactory.AdminEmail);
+            }
+            login.EnsureSuccessStatusCode();
+            return login;
+        }
     }
+
+    private static Task<HttpResponseMessage> PostLogin(HttpClient client, string email) =>
+        client.PostAsJsonAsync("/account/login", new { email, password = Password }, TestRun.Token);
+
+    private static async Task Login(HttpClient client, string email) =>
+        (await PostLogin(client, email)).EnsureSuccessStatusCode();
 }

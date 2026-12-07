@@ -16,7 +16,7 @@ public class RateLimitingTests(ApiFactory factory)
     {
         using var limited = factory.WithWebHostBuilder(builder =>
             builder.UseSetting("RateLimiting:WritesPerMinute", "2"));
-        using var client = limited.CreateClient();
+        using var client = await limited.AdminClient();
 
         for (var i = 0; i < 2; i++)
         {
