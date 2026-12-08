@@ -1,4 +1,5 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { errorStatus } from "@/lib/api/problem-details";
 import type { ProblemDetails } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 
 type Problem = ProblemDetails & {
@@ -25,10 +26,7 @@ export function applyServerErrors<T extends FieldValues>(
     error instanceof Error && "info" in error
       ? (error.info as Problem | undefined)
       : undefined;
-  const status =
-    error instanceof Error && "status" in error
-      ? (error.status as number | undefined)
-      : undefined;
+  const status = errorStatus(error);
 
   const other: string[] = [];
   for (const [key, messages] of Object.entries(problem?.errors ?? {})) {

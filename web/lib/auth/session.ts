@@ -5,17 +5,11 @@ import {
   getCurrentUser,
   getGetCurrentUserQueryKey,
 } from "@/lib/api/__generated__";
+import { errorStatus } from "@/lib/api/problem-details";
 import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 
 /** The key of the generated `GET /api/account/me` query, which holds the session. */
 export const sessionQueryKey = getGetCurrentUserQueryKey();
-
-/** The status code the generated client put on the error it threw. */
-export function errorStatus(error: unknown): number | undefined {
-  return error instanceof Error && "status" in error
-    ? (error.status as number | undefined)
-    : undefined;
-}
 
 /**
  * The generated `me` request, where a 401 means signed out: `null`, not an

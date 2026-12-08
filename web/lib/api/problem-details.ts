@@ -18,3 +18,10 @@ export function getFieldError(
   const problem = error.info as ValidationProblemDetails | undefined;
   return problem?.errors?.[field]?.[0];
 }
+
+/** The status code the generated client put on the error it threw. */
+export function errorStatus(error: unknown): number | undefined {
+  return error instanceof Error && "status" in error
+    ? (error.status as number | undefined)
+    : undefined;
+}

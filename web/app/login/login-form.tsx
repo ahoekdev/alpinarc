@@ -16,7 +16,8 @@ import {
   loginBodyEmailMax,
   loginBodyPasswordMax,
 } from "@/lib/api/__generated__/index.zod";
-import { errorStatus, refreshSession } from "@/lib/auth/session";
+import { errorStatus } from "@/lib/api/problem-details";
+import { refreshSession } from "@/lib/auth/session";
 import { useRedirectWhenSignedIn } from "@/lib/auth/use-redirect-when-signed-in";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 

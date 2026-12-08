@@ -9,7 +9,8 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { isProtectedPath, loginUrl } from "@/lib/auth/paths";
-import { errorStatus, sessionQueryKey, setSignedOut } from "@/lib/auth/session";
+import { errorStatus } from "@/lib/api/problem-details";
+import { sessionQueryKey, setSignedOut } from "@/lib/auth/session";
 
 /**
  * One query client per mount: in the browser that is one for the whole visit,
