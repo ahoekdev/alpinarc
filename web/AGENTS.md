@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## TanStack Query
+
+- A hook that wraps a query returns the query result itself (`return useQuery(...)`), so callers get `data`, `isPending`, `error` and the rest. Read derived values from `data` where they're used (`user?.isAdmin`); when the data itself needs reshaping, do it in the query's `select` option.

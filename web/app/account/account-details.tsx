@@ -6,7 +6,7 @@ import { useSession } from "@/lib/auth/session";
 import { DeleteAccountForm } from "./delete-account-form";
 
 export function AccountDetails() {
-  const { user } = useSession();
+  const { data: user } = useSession();
 
   // Also after logging out here, while the page moves on to `/`.
   if (!user) {

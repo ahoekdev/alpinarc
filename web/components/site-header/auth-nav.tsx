@@ -10,7 +10,7 @@ import styles from "./site-header.module.css";
  * in. Nothing while the session loads, so the header doesn't flicker.
  */
 export function AuthNav() {
-  const { user, isPending } = useSession();
+  const { data: user, isPending } = useSession();
 
   if (isPending) {
     return null;

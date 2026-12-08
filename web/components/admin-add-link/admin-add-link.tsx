@@ -11,6 +11,6 @@ type AdminAddLinkProps = {
 
 /** The "Add …" button on a list page, only for admins. */
 export function AdminAddLink({ href, children }: AdminAddLinkProps) {
-  const { isAdmin } = useSession();
-  return isAdmin ? <ButtonLink href={href}>{children}</ButtonLink> : null;
+  const { data: user } = useSession();
+  return user?.isAdmin ? <ButtonLink href={href}>{children}</ButtonLink> : null;
 }

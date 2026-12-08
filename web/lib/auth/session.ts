@@ -36,16 +36,12 @@ async function fetchSession({
   }
 }
 
-export type Session = {
-  /** The signed-in user, or `null` when signed out (or still loading). */
-  user: CurrentUserResponse | null;
-  isAdmin: boolean;
-  /** True until the first answer from `me`: show nothing auth-related yet. */
-  isPending: boolean;
-};
-
-export function useSession(): Session {
-  const { data, isPending } = useQuery({
+/**
+ * The session query. `data` is the signed-in user, `null` when signed out, and
+ * `undefined` until `me` first answers (show nothing auth-related then).
+ */
+export function useSession() {
+  return useQuery({
     queryKey: sessionQueryKey,
     queryFn: fetchSession,
     // A 4xx won't change by asking again.
@@ -54,12 +50,6 @@ export function useSession(): Session {
       return !(status && status >= 400 && status < 500) && failureCount < 3;
     },
   });
-
-  return {
-    user: data ?? null,
-    isAdmin: data?.isAdmin ?? false,
-    isPending,
-  };
 }
 
 /** Marks the session as signed out, without asking the API. */

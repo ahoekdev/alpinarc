@@ -11,7 +11,7 @@ import { useSession } from "./session";
  * Returns the safe `returnTo`.
  */
 export function useRedirectWhenSignedIn(): string {
-  const { user } = useSession();
+  const { data: user } = useSession();
   const router = useRouter();
   const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
 
