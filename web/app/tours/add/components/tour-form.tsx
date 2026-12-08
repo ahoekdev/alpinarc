@@ -15,7 +15,7 @@ import {
   useCreateTour,
   useListStages,
 } from "@/lib/api/__generated__";
-import { getFieldError } from "@/lib/api/problem-details";
+import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import {
   CreateTourBody,
   createTourBodyDescriptionMax,
@@ -64,24 +64,16 @@ export function TourForm() {
 
   const tourStages = useFieldArray({ control, name: "stages" });
 
-  /** The API's errors, by form field: `stageIds[i]` belongs to `stages.i.stageId`. */
-  function apiErrors(error: unknown) {
-    const found: [
-      `stages.${number}.stageId` | "name" | "description",
-      string,
-    ][] = [];
-
-    for (const field of ["name", "description"] as const) {
-      const message = getFieldError(error, field);
-      if (message) found.push([field, message]);
-    }
-
-    tourStages.fields.forEach((_, index) => {
-      const message = getFieldError(error, `stageIds[${index}]`);
-      if (message) found.push([`stages.${index}.stageId`, message]);
-    });
-
-    return found;
+  /**
+   * The form field for one of the API's error keys: the names match, except
+   * `stageIds[i]`, which belongs to `stages.i.stageId`.
+   */
+  function fieldFor(key: string) {
+    if (key === "name" || key === "description") return key;
+    const index = Number(/^stageIds\[(\d+)\]$/.exec(key)?.[1]);
+    return index < tourStages.fields.length
+      ? (`stages.${index}.stageId` as const)
+      : undefined;
   }
 
   function onSubmit({ name, description, stages }: TourFormValues) {
@@ -94,27 +86,22 @@ export function TourForm() {
         },
       },
       {
-        onError: (error) => {
-          for (const [field, message] of apiErrors(error)) {
-            setError(field, { message });
-          }
-        },
+        onError: (error) =>
+          applyServerErrors(
+            error,
+            setError,
+            fieldFor,
+            "There was a problem saving the tour.",
+          ),
       },
     );
   }
-
-  const hasFieldError =
-    createTour.isError && apiErrors(createTour.error).length > 0;
 
   return (
     <Form
       onSubmit={handleSubmit(onSubmit)}
       error={
-        stages.isError
-          ? "Could not load stages."
-          : createTour.isError && !hasFieldError
-            ? "There was a problem saving the tour."
-            : undefined
+        stages.isError ? "Could not load stages." : errors.root?.server?.message
       }
     >
       <Field label="Tour name" error={errors.name?.message}>

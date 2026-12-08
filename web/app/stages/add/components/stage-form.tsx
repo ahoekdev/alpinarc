@@ -14,7 +14,7 @@ import {
   useCreateStage,
   useListLodges,
 } from "@/lib/api/__generated__";
-import { getFieldError } from "@/lib/api/problem-details";
+import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import type { CreateStageRequest } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import {
   CreateStageBody,
@@ -68,22 +68,17 @@ export function StageForm() {
     createStage.mutate(
       { data },
       {
-        // Show the API's messages on their fields, e.g. when both lodges are the same.
-        onError: (error) => {
-          for (const field of fields) {
-            const message = getFieldError(error, field);
-            if (message) {
-              setError(field, { message });
-            }
-          }
-        },
+        // The API's messages go on their fields, e.g. when both lodges are the same.
+        onError: (error) =>
+          applyServerErrors(
+            error,
+            setError,
+            fields,
+            "There was a problem saving the stage.",
+          ),
       },
     );
   }
-
-  const hasFieldError = fields.some((field) =>
-    getFieldError(createStage.error, field),
-  );
 
   // valueAsNumber: the inputs hold text, the API takes numbers. An empty input
   // becomes NaN, which the Zod schema rejects.
@@ -91,11 +86,7 @@ export function StageForm() {
     <Form
       onSubmit={handleSubmit(onSubmit)}
       error={
-        lodges.isError
-          ? "Could not load lodges."
-          : createStage.isError && !hasFieldError
-            ? "There was a problem saving the stage."
-            : undefined
+        lodges.isError ? "Could not load lodges." : errors.root?.server?.message
       }
     >
       <Field label="From lodge" error={errors.fromLodgeId?.message}>

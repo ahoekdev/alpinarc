@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button/button";
 import { Field } from "@/components/ui/field/field";
 import { Input } from "@/components/ui/input/input";
 import { getListLodgesQueryKey, useCreateLodge } from "@/lib/api/__generated__";
-import { getFieldError } from "@/lib/api/problem-details";
+import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import type { CreateLodgeRequest } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import {
   CreateLodgeBody,
@@ -46,14 +46,15 @@ export function LodgeForm() {
     createLodge.mutate(
       { data },
       {
-        // Show the API's message on the field, e.g. when the name is taken.
+        // The API's message goes on the field, e.g. when the name is taken.
         // React Hook Form clears it again once the name is edited.
-        onError: (error) => {
-          const message = getFieldError(error, "name");
-          if (message) {
-            setError("name", { message });
-          }
-        },
+        onError: (error) =>
+          applyServerErrors(
+            error,
+            setError,
+            ["name"],
+            "There was a problem saving the lodge.",
+          ),
       },
     );
   }
@@ -61,11 +62,7 @@ export function LodgeForm() {
   return (
     <Form
       onSubmit={handleSubmit(onSubmit)}
-      error={
-        createLodge.isError && !getFieldError(createLodge.error, "name")
-          ? "There was a problem saving the lodge."
-          : undefined
-      }
+      error={errors.root?.server?.message}
     >
       <Field label="Lodge name" error={errors.name?.message}>
         <Input

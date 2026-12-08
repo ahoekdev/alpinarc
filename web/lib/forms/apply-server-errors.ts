@@ -9,7 +9,9 @@ type Problem = ProblemDetails & {
 /**
  * Shows an error the generated client threw on the form.
  *
- * - Validation messages keyed by one of `fields` go on that field.
+ * - Validation messages go on a form field: the one with the same name, when
+ *   `fields` lists it, or the one `fields` returns for the API's key, when
+ *   the names differ (e.g. `stageIds[0]` → `stages.0.stageId`).
  * - Every other message, or the problem's title when there are no field
  *   errors, goes to `root.server`. For a 5xx or a network error that is
  *   `fallback`.
@@ -19,7 +21,7 @@ type Problem = ProblemDetails & {
 export function applyServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
-  fields: readonly Path<T>[],
+  fields: readonly Path<T>[] | ((key: string) => Path<T> | undefined),
   fallback = "Something went wrong. Please try again.",
 ) {
   const problem =
@@ -28,12 +30,21 @@ export function applyServerErrors<T extends FieldValues>(
       : undefined;
   const status = errorStatus(error);
 
+  const fieldFor =
+    typeof fields === "function"
+      ? fields
+      : (key: string) =>
+          (fields as readonly string[]).includes(key)
+            ? (key as Path<T>)
+            : undefined;
+
   const other: string[] = [];
   for (const [key, messages] of Object.entries(problem?.errors ?? {})) {
     const message = messages?.[0];
     if (!message) continue;
-    if ((fields as readonly string[]).includes(key)) {
-      setError(key as Path<T>, { type: "server", message });
+    const field = fieldFor(key);
+    if (field) {
+      setError(field, { type: "server", message });
     } else {
       other.push(message);
     }
