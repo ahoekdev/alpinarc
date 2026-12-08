@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
 import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import { isAdminPath, loginUrl } from "@/lib/auth/paths";
 
@@ -49,7 +50,11 @@ async function currentUser(
   }
 
   try {
-    const response = await fetch(`${process.env.API_URL}/account/me`, {
+    // The generated getCurrentUser() fetches a relative /api URL, which only
+    // works in the browser. Here the API is called directly, so its generated
+    // path loses the /api prefix, as the rewrite in next.config.ts does.
+    const path = getGetCurrentUserUrl().replace(/^\/api/, "");
+    const response = await fetch(`${process.env.API_URL}${path}`, {
       headers: { cookie },
       cache: "no-store",
     });
