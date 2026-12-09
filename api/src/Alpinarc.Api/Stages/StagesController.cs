@@ -12,7 +12,7 @@ namespace Alpinarc.Api.Stages;
 [ApiController]
 [Route("stages")]
 [Produces("application/json")]
-public class StagesController(AlpinarcDbContext db) : ControllerBase
+public sealed class StagesController(AlpinarcDbContext db) : ControllerBase
 {
     [HttpGet]
     [EndpointName("ListStages")]

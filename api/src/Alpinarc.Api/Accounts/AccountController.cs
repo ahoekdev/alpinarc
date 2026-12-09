@@ -78,8 +78,7 @@ public sealed partial class AccountController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
     {
-        var user = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null || DecodeCode(request.Code) is not { } code)
+        if (await FindUserForLink(request.UserId, request.Code) is not var (user, code))
         {
             return InvalidLinkProblem();
         }
@@ -191,7 +190,7 @@ public sealed partial class AccountController(
         {
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
             await TrySend(
-                (sender, ct) => sender.SendPasswordResetAsync(user.Email!, Link("reset-password", user, token), ct),
+                ct => emailSender.SendPasswordResetAsync(user.Email!, Link("reset-password", user, token), ct),
                 cancellationToken);
         }
         return NoContent();
@@ -210,8 +209,7 @@ public sealed partial class AccountController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
-        var user = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null || DecodeCode(request.Code) is not { } code)
+        if (await FindUserForLink(request.UserId, request.Code) is not var (user, code))
         {
             return InvalidLinkProblem();
         }
@@ -265,7 +263,7 @@ public sealed partial class AccountController(
     {
         var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await TrySend(
-            (sender, ct) => sender.SendEmailConfirmationAsync(user.Email!, Link("confirm-email", user, token), ct),
+            ct => emailSender.SendEmailConfirmationAsync(user.Email!, Link("confirm-email", user, token), ct),
             cancellationToken);
     }
 
@@ -273,11 +271,11 @@ public sealed partial class AccountController(
     /// A failed send is logged, not returned: an error would tell an anonymous caller that the
     /// address has an account. The user can ask for the email again.
     /// </summary>
-    private async Task TrySend(Func<IEmailSender, CancellationToken, Task> send, CancellationToken cancellationToken)
+    private async Task TrySend(Func<CancellationToken, Task> send, CancellationToken cancellationToken)
     {
         try
         {
-            await send(emailSender, cancellationToken);
+            await send(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -297,6 +295,12 @@ public sealed partial class AccountController(
                 ["userId"] = user.Id.ToString(),
                 ["code"] = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token)),
             });
+
+    /// <summary>The user and decoded token of an emailed link, or null if either is invalid.</summary>
+    private async Task<(User User, string Code)?> FindUserForLink(Guid userId, string encodedCode) =>
+        await userManager.FindByIdAsync(userId.ToString()) is { } user && DecodeCode(encodedCode) is { } code
+            ? (user, code)
+            : null;
 
     private static string? DecodeCode(string code)
     {

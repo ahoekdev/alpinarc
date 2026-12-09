@@ -16,7 +16,7 @@ namespace Alpinarc.Api.Lodges;
 [ApiController]
 [Route("lodges")]
 [Produces("application/json")]
-public class LodgesController(AlpinarcDbContext db) : ControllerBase
+public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
 {
     [HttpGet]
     [EndpointName("ListLodges")]

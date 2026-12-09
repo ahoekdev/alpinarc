@@ -12,7 +12,7 @@ namespace Alpinarc.Api.Tours;
 [ApiController]
 [Route("tours")]
 [Produces("application/json")]
-public class ToursController(AlpinarcDbContext db) : ControllerBase
+public sealed class ToursController(AlpinarcDbContext db) : ControllerBase
 {
     [HttpGet]
     [EndpointName("ListTours")]

@@ -11,6 +11,11 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("users");
         builder.Property(u => u.Id).HasDefaultValueSql("uuidv7()");
 
+        // Plain table names instead of Identity's AspNet* ones.
+        builder.Metadata.Model.FindEntityType(typeof(IdentityUserClaim<Guid>))!.SetTableName("user_claims");
+        builder.Metadata.Model.FindEntityType(typeof(IdentityUserLogin<Guid>))!.SetTableName("user_logins");
+        builder.Metadata.Model.FindEntityType(typeof(IdentityUserToken<Guid>))!.SetTableName("user_tokens");
+
         // Identity names these itself ("EmailIndex", "fk_..._asp_net_users_..."), so rename them
         // to match the snake_case convention of the other tables.
         builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");

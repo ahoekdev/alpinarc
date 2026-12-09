@@ -39,11 +39,6 @@ public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> option
     {
         base.OnModelCreating(builder);
 
-        // Plain table names instead of Identity's AspNet* ones.
-        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
-        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
-        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
-
         builder.HasCollation(
             CaseInsensitiveCollation, locale: "und-u-ks-level2", provider: "icu", deterministic: false);
         builder.ApplyConfigurationsFromAssembly(typeof(AlpinarcDbContext).Assembly);

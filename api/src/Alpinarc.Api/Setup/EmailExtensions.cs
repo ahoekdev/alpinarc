@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Alpinarc.Api.Email;
 using Microsoft.Extensions.Options;
 
@@ -24,8 +25,9 @@ public static class EmailExtensions
             services.AddTransient<IEmailSender>(provider =>
                 provider.GetRequiredService<IOptions<EmailOptions>>().Value.Provider switch
                 {
+                    EmailProvider.Smtp => provider.GetRequiredService<SmtpEmailSender>(),
                     EmailProvider.Resend => provider.GetRequiredService<ResendEmailSender>(),
-                    _ => provider.GetRequiredService<SmtpEmailSender>(),
+                    _ => throw new UnreachableException(),
                 });
             return services;
         }
