@@ -37,6 +37,27 @@ public class ErrorResponseTests(ApiFactory factory)
         Assert.Null(problem.Detail);
     }
 
+    [Fact]
+    public async Task Create_WhenSignedOut_ReturnsProblemDetails401()
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/lodges", new { name = "Hut" }, TestRun.Token);
+
+        await AssertProblemDetails(response, HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Create_AsRegularUser_ReturnsProblemDetails403()
+    {
+        var session = await factory.SignedIn();
+        using var client = session.Client;
+
+        var response = await client.PostAsJsonAsync("/lodges", new { name = "Hut" }, TestRun.Token);
+
+        await AssertProblemDetails(response, HttpStatusCode.Forbidden);
+    }
+
     private static async Task<ProblemDetails> AssertProblemDetails(
         HttpResponseMessage response, HttpStatusCode expectedStatus)
     {

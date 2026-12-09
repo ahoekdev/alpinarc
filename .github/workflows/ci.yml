@@ -40,6 +40,7 @@ jobs:
       - run: dotnet restore Alpinarc.slnx
       - run: dotnet format Alpinarc.slnx --verify-no-changes --no-restore
       - run: dotnet build Alpinarc.slnx --no-restore
+      - run: git diff --exit-code openapi/
       - run: dotnet test --solution Alpinarc.slnx --no-build
 
   web:

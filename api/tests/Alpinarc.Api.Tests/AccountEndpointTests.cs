@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
 using Alpinarc.Api.Accounts;
+using Alpinarc.Api.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
@@ -316,20 +316,59 @@ public class AccountEndpointTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    // CSRF: a cross-site HTML form can only send form encodings, which the JSON-only endpoints refuse.
-    [Theory]
-    [InlineData("/account/login")]
-    [InlineData("/account/delete")]
-    [InlineData("/lodges")]
-    public async Task FormEncodedPost_Returns415(string path)
+    [Fact]
+    public async Task Register_WhenTheSenderThrows_StillReturns204()
     {
-        // An admin, so that /lodges gets past authorization to the content-type check.
-        using var client = await factory.AdminClient();
-        using var form = new StringContent("name=x&password=x", Encoding.UTF8, "application/x-www-form-urlencoded");
+        using var api = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<IEmailSender, ThrowingEmailSender>()));
+        using var client = api.CreateHttpsClient();
 
-        var response = await client.PostAsync(path, form, TestRun.Token);
+        var response = await client.PostAsJsonAsync(
+            "/account/register", new { email = Accounts.UniqueEmail(), password = Accounts.Password }, TestRun.Token);
 
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ResetPassword_LiftsALockout()
+    {
+        using var client = factory.CreateHttpsClient();
+        var email = await factory.RegisterConfirmed(client);
+        for (var i = 0; i < 5; i++)
+        {
+            await Login(client, email, "wrong password!");
+        }
+        Assert.Equal(Locked, (await Login(client, email, Accounts.Password)).StatusCode);
+        await client.PostAsJsonAsync("/account/forgot-password", new { email }, TestRun.Token);
+        var (userId, code) = factory.Emails.LastSentTo(email, Kind.PasswordReset).UserIdAndCode;
+
+        var reset = await client.PostAsJsonAsync(
+            "/account/reset-password", new { userId, code, newPassword = "a brand new password" }, TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Login(client, email, "a brand new password")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/account/confirm-email")]
+    [InlineData("/account/reset-password")]
+    public async Task UnknownUserId_Returns400(string path)
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync(
+            path, new { userId = Guid.NewGuid(), code = "aW52YWxpZA", newPassword = "a brand new password" }, TestRun.Token);
+
+        Assert.Equal(["This link is invalid or has expired."], (await AssertValidationProblem(response))["code"]);
+    }
+
+    private sealed class ThrowingEmailSender : IEmailSender
+    {
+        public Task SendEmailConfirmationAsync(string email, string confirmationLink, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The mail server is down.");
+
+        public Task SendPasswordResetAsync(string email, string resetLink, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The mail server is down.");
     }
 
     private static Task<HttpResponseMessage> Login(HttpClient client, string email, string password) =>

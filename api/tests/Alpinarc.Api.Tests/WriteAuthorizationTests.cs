@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Alpinarc.Api.Stages;
 
 namespace Alpinarc.Api.Tests;
@@ -32,6 +33,24 @@ public class WriteAuthorizationTests(ApiFactory factory)
         var response = await client.PostAsJsonAsync(path, new { }, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    // CSRF: a cross-site HTML form can only send form encodings, which the JSON-only endpoints refuse.
+    [Theory]
+    [InlineData("/account/login")]
+    [InlineData("/account/delete")]
+    [InlineData("/lodges")]
+    [InlineData("/stages")]
+    [InlineData("/tours")]
+    public async Task FormEncodedPost_Returns415(string path)
+    {
+        // An admin, so that the write paths get past authorization to the content-type check.
+        using var client = await factory.AdminClient();
+        using var form = new StringContent("name=x&password=x", Encoding.UTF8, "application/x-www-form-urlencoded");
+
+        var response = await client.PostAsync(path, form, TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
     }
 
     [Fact]

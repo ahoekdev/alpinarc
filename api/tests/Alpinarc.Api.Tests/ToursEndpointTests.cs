@@ -261,6 +261,18 @@ public class ToursEndpointTests(ApiFactory factory)
         Assert.True(ids.IndexOf(alta.Id) < ids.IndexOf(zillertal.Id), "Tours should be sorted by name");
     }
 
+    [Fact]
+    public async Task Create_TwoToursWithTheSameName_AreBothAllowed()
+    {
+        using var client = await factory.AdminClient();
+        var name = TestNames.Unique("Twin");
+
+        var first = await PostTour(client, name);
+        var second = await PostTour(client, name);
+
+        Assert.NotEqual(first.Id, second.Id);
+    }
+
     private static async Task<TourResponse> PostTour(HttpClient client, string name)
     {
         var response = await client.PostAsJsonAsync("/tours", new { name, stageIds = Array.Empty<Guid>() }, TestRun.Token);
