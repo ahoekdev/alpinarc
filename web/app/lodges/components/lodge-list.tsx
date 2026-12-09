@@ -25,9 +25,10 @@ const entityName = "lodges";
 export function LodgeList() {
   const lodges = useListLodges();
   const session = useSession();
-  // The list works without the IDs: hearts show once they have loaded.
+  // Only signed in and with lodges to show; the list works without the IDs:
+  // hearts show once they have loaded.
   const favoriteIds = useListFavoriteLodges({
-    query: { enabled: !!session.data },
+    query: { enabled: !!session.data && !!lodges.data?.length },
   });
 
   if (lodges.isError) {
