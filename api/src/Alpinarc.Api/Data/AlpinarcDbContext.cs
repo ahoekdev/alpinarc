@@ -1,4 +1,5 @@
 using Alpinarc.Api.Accounts;
+using Alpinarc.Api.Favorites;
 using Alpinarc.Api.Lodges;
 using Alpinarc.Api.Stages;
 using Alpinarc.Api.Tours;
@@ -24,6 +25,8 @@ public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> option
     public const string CaseInsensitiveCollation = "case_insensitive";
 
     public DbSet<Lodge> Lodges => Set<Lodge>();
+
+    public DbSet<LodgeFavorite> LodgeFavorites => Set<LodgeFavorite>();
 
     public DbSet<Stage> Stages => Set<Stage>();
 
