@@ -126,7 +126,8 @@ The repo has no Railway config file, so the settings below are the record of how
 - `API_URL` is fixed into the build, because Next writes rewrite destinations into it. After changing it, `web` needs a new build (redeploy), not a restart. It's server-only: the browser never sees it, and the build doesn't call it (the private network isn't available during builds).
 - `Web__BaseUrl` is where the links in emails point. The API checks `Web__*`, `Auth__*` and `Email__*` at startup, so a deploy with a missing or invalid value fails instead of going live.
 - Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month.
-- `alpine-arc.eu` is a verified domain in Resend. The DNS records that verify it are the ones on the domain's **Records** tab in Resend. `Email__From` has to be an address on it; Resend refuses any other sender. If those DNS records are removed or changed, Resend stops sending.
+- `alpine-arc.eu` is a verified domain in Resend, in the EU region (`eu-west-1`), with open and click tracking off. Its DNS has a DKIM `TXT` record on `resend._domainkey` and two SPF `CNAME` records (Resend's Forge) on `send` and `rsend`. The values are on the domain's **Records** tab in Resend.
+- `Email__From` has to be an address on `alpine-arc.eu`; Resend refuses any other sender. If those DNS records are removed or changed, Resend stops sending.
 - Both images listen on `PORT`. It's set explicitly to match each domain's target port, rather than relying on Railway's port detection.
 
 ### Migrations
