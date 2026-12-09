@@ -36,8 +36,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [InlineData("""{ "name": "" }""")]
     [InlineData("""{ "name": "   " }""")]
     [InlineData("""{ "name": null }""")]
-    [InlineData("""{ }""")]
-    public async Task Create_WithoutName_Returns400(string json)
+    public async Task Create_WithoutName_Returns400KeyedByJsonPropertyName(string json)
     {
         using var client = await factory.AdminClient();
 
@@ -45,22 +44,20 @@ public class LodgesEndpointTests(ApiFactory factory)
             "/lodges", new StringContent(json, Encoding.UTF8, "application/json"), TestRun.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData(null)]
-    public async Task Create_InvalidName_KeysErrorByJsonPropertyName(string? name)
-    {
-        using var client = await factory.AdminClient();
-
-        var response = await client.PostAsJsonAsync("/lodges", new { name }, TestRun.Token);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestRun.Token);
         Assert.NotNull(problem);
         Assert.Contains("name", problem.Errors.Keys);
+    }
+
+    [Fact]
+    public async Task Create_WithEmptyObject_Returns400()
+    {
+        using var client = await factory.AdminClient();
+
+        var response = await client.PostAsync(
+            "/lodges", new StringContent("{ }", Encoding.UTF8, "application/json"), TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]
@@ -82,7 +79,9 @@ public class LodgesEndpointTests(ApiFactory factory)
 
         var name = TestNames.Unique("Cabane de Moiry");
 
-        var created = await CreateLodge(client, $"  {name} \t\n");
+        var createResponse = await client.PostAsJsonAsync("/lodges", new { name = $"  {name} \t\n" }, TestRun.Token);
+        createResponse.EnsureSuccessStatusCode();
+        var created = (await createResponse.Content.ReadFromJsonAsync<LodgeResponse>(TestRun.Token))!;
         var fetched = await client.GetFromJsonAsync<LodgeResponse>($"/lodges/{created.Id}", TestRun.Token);
 
         Assert.Equal(name, created.Name);
@@ -106,8 +105,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     public async Task Create_DuplicateName_Returns409KeyedByName(string duplicateFormat)
     {
         using var client = await factory.AdminClient();
-        var name = TestNames.Unique("Monte Rosa Hut");
-        await CreateLodge(client, name);
+        var name = (await TestData.CreateLodge(client, "Monte Rosa Hut")).Name;
 
         var duplicate = string.Format(CultureInfo.InvariantCulture, duplicateFormat, name);
 
@@ -124,8 +122,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     public async Task Create_NameDifferingOnlyInCase_Returns409()
     {
         using var client = await factory.AdminClient();
-        var name = TestNames.Unique("Monte Rosa Hut");
-        await CreateLodge(client, name);
+        var name = (await TestData.CreateLodge(client, "Monte Rosa Hut")).Name;
 
         var response = await client.PostAsJsonAsync("/lodges", new { name = name.ToUpperInvariant() }, TestRun.Token);
 
@@ -137,7 +134,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     {
         using var client = await factory.AdminClient();
         var suffix = Guid.NewGuid().ToString("N");
-        await CreateLodge(client, $"Refuge du Gouter {suffix}");
+        await client.PostAsJsonAsync("/lodges", new { name = $"Refuge du Gouter {suffix}" }, TestRun.Token);
 
         var response = await client.PostAsJsonAsync(
             "/lodges", new { name = $"Refuge du Goûter {suffix}" }, TestRun.Token);
@@ -170,8 +167,8 @@ public class LodgesEndpointTests(ApiFactory factory)
     {
         using var client = await factory.AdminClient();
         // Created in alphabetical order, so sorting newest first would put them the other way round.
-        var aiguille = await CreateLodge(client, TestNames.Unique("Aiguille Hut"));
-        var zermatt = await CreateLodge(client, TestNames.Unique("Zermatt Hut"));
+        var aiguille = await TestData.CreateLodge(client, "Aiguille Hut");
+        var zermatt = await TestData.CreateLodge(client, "Zermatt Hut");
 
         var lodges = await client.GetFromJsonAsync<List<LodgeResponse>>("/lodges", TestRun.Token);
 
@@ -180,12 +177,5 @@ public class LodgesEndpointTests(ApiFactory factory)
         var aiguilleIndex = lodges.FindIndex(l => l.Id == aiguille.Id);
         Assert.True(zermattIndex >= 0 && aiguilleIndex >= 0, "Both created lodges should be listed");
         Assert.True(aiguilleIndex < zermattIndex, "Lodges should be sorted by name");
-    }
-
-    private static async Task<LodgeResponse> CreateLodge(HttpClient client, string name)
-    {
-        var response = await client.PostAsJsonAsync("/lodges", new { name });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<LodgeResponse>())!;
     }
 }

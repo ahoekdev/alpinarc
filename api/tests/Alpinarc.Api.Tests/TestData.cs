@@ -8,6 +8,9 @@ namespace Alpinarc.Api.Tests;
 /// <summary>Creates the data a test needs through the API, failing the test if that doesn't work.</summary>
 internal static class TestData
 {
+    /// <summary>Nothing listens on port 1, so connecting to the database fails right away.</summary>
+    public const string UnreachableDatabase = "Host=localhost;Port=1;Database=x;Username=x;Password=x";
+
     public static async Task<LodgeResponse> CreateLodge(HttpClient client, string name = "Hut")
     {
         var response = await client.PostAsJsonAsync("/lodges", new { name = TestNames.Unique(name) }, TestRun.Token);

@@ -20,10 +20,10 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task Register_Confirm_Login_Me()
     {
         using var client = factory.CreateHttpsClient();
-        var email = Accounts.UniqueEmail();
+        var email = TestAccounts.UniqueEmail();
 
         var register = await client.PostAsJsonAsync(
-            "/account/register", new { email, password = Accounts.Password }, TestRun.Token);
+            "/account/register", new { email, password = TestAccounts.Password }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, register.StatusCode);
 
         var sent = Assert.Single(factory.Emails.SentTo(email));
@@ -35,7 +35,7 @@ public class AccountEndpointTests(ApiFactory factory)
         var confirm = await client.PostAsJsonAsync("/account/confirm-email", new { userId, code }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, confirm.StatusCode);
 
-        var login = await Login(client, email, Accounts.Password);
+        var login = await Login(client, email, TestAccounts.Password);
         Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
         var cookie = Assert.Single(login.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith("alpinarc.session=", cookie, StringComparison.Ordinal);
@@ -75,10 +75,10 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task Login_BeforeConfirming_Returns403()
     {
         using var client = factory.CreateHttpsClient();
-        var email = Accounts.UniqueEmail();
-        await client.PostAsJsonAsync("/account/register", new { email, password = Accounts.Password }, TestRun.Token);
+        var email = TestAccounts.UniqueEmail();
+        await client.PostAsJsonAsync("/account/register", new { email, password = TestAccounts.Password }, TestRun.Token);
 
-        var login = await Login(client, email, Accounts.Password);
+        var login = await Login(client, email, TestAccounts.Password);
 
         Assert.Equal(HttpStatusCode.Forbidden, login.StatusCode);
         var problem = await login.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
@@ -91,7 +91,7 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task Login_WithWrongEmailOrPassword_Returns401WithTheSameMessage(bool knownEmail)
     {
         using var client = factory.CreateHttpsClient();
-        var email = knownEmail ? await factory.RegisterConfirmed(client) : Accounts.UniqueEmail();
+        var email = knownEmail ? await factory.RegisterConfirmed(client) : TestAccounts.UniqueEmail();
 
         var login = await Login(client, email, "not the password at all");
 
@@ -107,7 +107,7 @@ public class AccountEndpointTests(ApiFactory factory)
         var email = await factory.RegisterConfirmed(client);
 
         var response = await client.PostAsJsonAsync(
-            "/account/register", new { email = email.ToUpperInvariant(), password = Accounts.Password }, TestRun.Token);
+            "/account/register", new { email = email.ToUpperInvariant(), password = TestAccounts.Password }, TestRun.Token);
 
         var errors = await AssertValidationProblem(response);
         Assert.Equal(["This email is already registered."], errors["email"]);
@@ -125,7 +125,7 @@ public class AccountEndpointTests(ApiFactory factory)
         var password = new string('a', length);
 
         var response = await client.PostAsJsonAsync(
-            "/account/register", new { email = Accounts.UniqueEmail(), password }, TestRun.Token);
+            "/account/register", new { email = TestAccounts.UniqueEmail(), password }, TestRun.Token);
 
         Assert.Equal(expected, response.StatusCode);
         if (expected == HttpStatusCode.BadRequest)
@@ -139,8 +139,8 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task ConfirmEmail_WithAnInvalidCode_Returns400()
     {
         using var client = factory.CreateHttpsClient();
-        var email = Accounts.UniqueEmail();
-        await client.PostAsJsonAsync("/account/register", new { email, password = Accounts.Password }, TestRun.Token);
+        var email = TestAccounts.UniqueEmail();
+        await client.PostAsJsonAsync("/account/register", new { email, password = TestAccounts.Password }, TestRun.Token);
         var (userId, _) = factory.Emails.LastSentTo(email, Kind.EmailConfirmation).UserIdAndCode;
 
         foreach (var code in new[] { "not-base64!", "aW52YWxpZA" })
@@ -164,7 +164,7 @@ public class AccountEndpointTests(ApiFactory factory)
         Assert.Equal(Locked, (await Login(client, email, "wrong password!")).StatusCode);
 
         // Locked out, even with the right password.
-        var login = await Login(client, email, Accounts.Password);
+        var login = await Login(client, email, TestAccounts.Password);
         Assert.Equal(Locked, login.StatusCode);
         var problem = await login.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
         Assert.Equal("Too many failed attempts. Try again in a few minutes.", problem?.Title);
@@ -176,7 +176,7 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task UnknownAddress_Returns204_AndSendsNothing(string path)
     {
         using var client = factory.CreateHttpsClient();
-        var email = Accounts.UniqueEmail();
+        var email = TestAccounts.UniqueEmail();
 
         var response = await client.PostAsJsonAsync(path, new { email }, TestRun.Token);
 
@@ -188,8 +188,8 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task ResendConfirmation_SendsOnlyForAnUnconfirmedAccount()
     {
         using var client = factory.CreateHttpsClient();
-        var unconfirmed = Accounts.UniqueEmail();
-        await client.PostAsJsonAsync("/account/register", new { email = unconfirmed, password = Accounts.Password }, TestRun.Token);
+        var unconfirmed = TestAccounts.UniqueEmail();
+        await client.PostAsJsonAsync("/account/register", new { email = unconfirmed, password = TestAccounts.Password }, TestRun.Token);
         var confirmed = await factory.RegisterConfirmed(client);
 
         await client.PostAsJsonAsync("/account/resend-confirmation", new { email = unconfirmed }, TestRun.Token);
@@ -204,8 +204,8 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task ForgotPassword_ForAnUnconfirmedAccount_SendsNothing()
     {
         using var client = factory.CreateHttpsClient();
-        var email = Accounts.UniqueEmail();
-        await client.PostAsJsonAsync("/account/register", new { email, password = Accounts.Password }, TestRun.Token);
+        var email = TestAccounts.UniqueEmail();
+        await client.PostAsJsonAsync("/account/register", new { email, password = TestAccounts.Password }, TestRun.Token);
 
         var response = await client.PostAsJsonAsync("/account/forgot-password", new { email }, TestRun.Token);
 
@@ -236,7 +236,7 @@ public class AccountEndpointTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await signedIn.GetAsync("/account/me", TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, email, Accounts.Password)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, email, TestAccounts.Password)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Login(client, email, newPassword)).StatusCode);
 
         // The code works once: the reset changed the security stamp it was made with.
@@ -283,11 +283,11 @@ public class AccountEndpointTests(ApiFactory factory)
         var wrong = await client.PostAsJsonAsync("/account/delete", new { password = "not my password" }, TestRun.Token);
         Assert.Equal(["The password is incorrect."], (await AssertValidationProblem(wrong))["password"]);
 
-        var delete = await client.PostAsJsonAsync("/account/delete", new { password = Accounts.Password }, TestRun.Token);
+        var delete = await client.PostAsJsonAsync("/account/delete", new { password = TestAccounts.Password }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/account/me", TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, email, Accounts.Password)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, email, TestAccounts.Password)).StatusCode);
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public class AccountEndpointTests(ApiFactory factory)
         }
 
         using var other = factory.CreateHttpsClient();
-        Assert.Equal(Locked, (await Login(other, clientSession.Email, Accounts.Password)).StatusCode);
+        Assert.Equal(Locked, (await Login(other, clientSession.Email, TestAccounts.Password)).StatusCode);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public class AccountEndpointTests(ApiFactory factory)
     {
         using var client = factory.CreateHttpsClient();
 
-        var response = await client.PostAsJsonAsync("/account/delete", new { password = Accounts.Password }, TestRun.Token);
+        var response = await client.PostAsJsonAsync("/account/delete", new { password = TestAccounts.Password }, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -324,7 +324,7 @@ public class AccountEndpointTests(ApiFactory factory)
         using var client = api.CreateHttpsClient();
 
         var response = await client.PostAsJsonAsync(
-            "/account/register", new { email = Accounts.UniqueEmail(), password = Accounts.Password }, TestRun.Token);
+            "/account/register", new { email = TestAccounts.UniqueEmail(), password = TestAccounts.Password }, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -338,7 +338,7 @@ public class AccountEndpointTests(ApiFactory factory)
         {
             await Login(client, email, "wrong password!");
         }
-        Assert.Equal(Locked, (await Login(client, email, Accounts.Password)).StatusCode);
+        Assert.Equal(Locked, (await Login(client, email, TestAccounts.Password)).StatusCode);
         await client.PostAsJsonAsync("/account/forgot-password", new { email }, TestRun.Token);
         var (userId, code) = factory.Emails.LastSentTo(email, Kind.PasswordReset).UserIdAndCode;
 

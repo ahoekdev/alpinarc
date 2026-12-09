@@ -104,7 +104,7 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         using var _ = client;
         await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
 
-        var delete = await client.PostAsJsonAsync("/account/delete", new { password = Accounts.Password }, TestRun.Token);
+        var delete = await client.PostAsJsonAsync("/account/delete", new { password = TestAccounts.Password }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         using var scope = factory.Services.CreateScope();

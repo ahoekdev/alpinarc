@@ -28,7 +28,7 @@ public class ErrorResponseTests(ApiFactory factory)
         // Nothing listens on port 1, so the database query throws.
         using var unreachableDb = factory.WithWebHostBuilder(builder => builder
             .UseEnvironment("Production")
-            .UseSetting("ConnectionStrings:Alpinarc", "Host=localhost;Port=1;Database=x;Username=x;Password=x"));
+            .UseSetting("ConnectionStrings:Alpinarc", TestData.UnreachableDatabase));
         using var client = unreachableDb.CreateClient();
 
         var response = await client.GetAsync("/lodges", TestRun.Token);
@@ -63,7 +63,7 @@ public class ErrorResponseTests(ApiFactory factory)
     {
         Assert.Equal(expectedStatus, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
         Assert.NotNull(problem);
         Assert.Equal((int)expectedStatus, problem.Status);
         return problem;

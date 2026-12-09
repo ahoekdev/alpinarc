@@ -54,18 +54,33 @@ public class EmailTests
     }
 
     [Theory]
-    [InlineData(EmailProvider.Smtp, "")]
-    [InlineData(EmailProvider.Smtp, "  ")]
-    public void EmailOptions_SmtpWithoutAHost_IsInvalid(EmailProvider provider, string host)
+    [InlineData("")]
+    [InlineData("  ")]
+    public void EmailOptions_SmtpWithoutAHost_IsInvalid(string host)
     {
         var options = new EmailOptions
         {
-            Provider = provider,
+            Provider = EmailProvider.Smtp,
             From = "noreply@alpinarc.test",
             Smtp = new EmailOptions.SmtpSettings { Host = host },
         };
 
         Assert.Contains(Validate(options), result => result.ErrorMessage!.Contains("Email:Smtp:Host", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void EmailOptions_ResendWithoutAnApiKey_IsInvalid(string apiKey)
+    {
+        var options = new EmailOptions
+        {
+            Provider = EmailProvider.Resend,
+            From = "noreply@alpinarc.test",
+            Resend = new EmailOptions.ResendSettings { ApiKey = apiKey },
+        };
+
+        Assert.Contains(Validate(options), result => result.ErrorMessage!.Contains("Email:Resend:ApiKey", StringComparison.Ordinal));
     }
 
     [Theory]

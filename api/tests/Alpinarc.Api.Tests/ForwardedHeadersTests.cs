@@ -115,23 +115,17 @@ public class ForwardedHeadersTests(ApiFactory factory)
     private WebApplicationFactory<Program> FromAddress(string remoteIp) =>
         factory.WithWebHostBuilder(builder => builder
             .UseEnvironment("Production")
-            .ConfigureTestServices(services => services.AddTransient<IStartupFilter>(_ => new ClientIpProbe(remoteIp))));
+            .ConfigureTestServices(services => services
+                .AddTransient<IStartupFilter>(_ => new SetRemoteIpAddress(IPAddress.Parse(remoteIp)))
+                .AddTransient<IStartupFilter, ClientIpProbe>()));
 
-    /// <summary>
-    /// The test server has no connection address, so this sets one before the app's pipeline runs,
-    /// and answers <see cref="Path"/> after it with the RemoteIpAddress the app ended up with.
-    /// </summary>
-    private sealed class ClientIpProbe(string remoteIp) : IStartupFilter
+    /// <summary>Answers <see cref="Path"/> after the app's pipeline with the RemoteIpAddress the app ended up with.</summary>
+    private sealed class ClientIpProbe : IStartupFilter
     {
         public const string Path = "/test/client-ip";
 
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
-            app.Use((context, nextMiddleware) =>
-            {
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteIp);
-                return nextMiddleware(context);
-            });
             next(app);
             app.Map(Path, probe => probe.Run(context =>
                 context.Response.WriteAsync(context.Connection.RemoteIpAddress?.ToString() ?? "")));
