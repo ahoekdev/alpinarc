@@ -49,6 +49,7 @@ Run `just` to list every recipe.
 |------|---------|
 | Run all CI checks | `just check` (or `just check-api`, `just check-web`) |
 | Format API and web code | `just format` |
+| Install web packages and generate the API client | `just web-install` |
 | Regenerate API client | `just generate-api` |
 | Stop Postgres and Mailpit | `just services-down` |
 | Apply database migrations | `just migrate` |
