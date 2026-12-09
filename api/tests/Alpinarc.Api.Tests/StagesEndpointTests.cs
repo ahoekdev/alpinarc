@@ -14,7 +14,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_ThenGetById_ReturnsSameStage()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client, "Olpererhütte");
         var to = await TestData.CreateLodge(client, "Friesenberghaus");
 
@@ -48,7 +48,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task List_ContainsCreatedStage_WithBothLodgeNames()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var stage = await TestData.CreateStage(client);
 
         var stages = await client.GetFromJsonAsync<List<StageResponse>>("/stages", TestRun.Token);
@@ -62,7 +62,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task List_IsSortedByFromLodgeName_ThenToLodgeName()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var suffix = Guid.NewGuid().ToString("N");
         var alpha = await CreateLodgeNamed(client, $"Alpha {suffix}");
         var beta = await CreateLodgeNamed(client, $"Beta {suffix}");
@@ -83,7 +83,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_SameFromAndToLodge_Returns400KeyedByToLodgeId()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var lodge = await TestData.CreateLodge(client);
 
         var response = await PostStage(client, lodge.Id, lodge.Id);
@@ -95,7 +95,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_UnknownFromLodge_Returns400KeyedByFromLodgeId()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var lodge = await TestData.CreateLodge(client);
 
         var response = await PostStage(client, Guid.NewGuid(), lodge.Id);
@@ -107,7 +107,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_UnknownToLodge_Returns400KeyedByToLodgeId()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var lodge = await TestData.CreateLodge(client);
 
         var response = await PostStage(client, lodge.Id, Guid.NewGuid());
@@ -128,7 +128,7 @@ public class StagesEndpointTests(ApiFactory factory)
     public async Task Create_OutOfRangeNumber_Returns400KeyedByField(
         int distanceMeters, int ascentMeters, int descentMeters, int durationMinutes, string field)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client);
         var to = await TestData.CreateLodge(client);
 
@@ -142,7 +142,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_NumbersAtTheLimits_AreAllowed()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client);
         var to = await TestData.CreateLodge(client);
 
@@ -156,7 +156,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_MissingField_Returns400()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client);
         var to = await TestData.CreateLodge(client);
         var json = $$"""
@@ -172,7 +172,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_NumberAsString_Returns400()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client);
         var to = await TestData.CreateLodge(client);
         var json = $$"""
@@ -188,7 +188,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task GetById_UnknownId_Returns404()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.GetAsync($"/stages/{Guid.NewGuid()}", TestRun.Token);
 
@@ -198,7 +198,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_TwoStagesBetweenSameLodges_AreBothAllowed()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var from = await TestData.CreateLodge(client);
         var to = await TestData.CreateLodge(client);
 
@@ -211,7 +211,7 @@ public class StagesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_BothDirectionsBetweenSameLodges_AreBothAllowed()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var a = await TestData.CreateLodge(client);
         var b = await TestData.CreateLodge(client);
 

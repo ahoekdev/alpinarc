@@ -12,7 +12,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_ThenGetById_ReturnsStagesInRequestOrder_WithTotals()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var first = await TestData.CreateStage(client, 8200, 650, 1320, 210);
         var second = await TestData.CreateStage(client, 5000, 900, 100, 180);
         var third = await TestData.CreateStage(client, 12000, 400, 400, 240);
@@ -50,7 +50,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_WithoutStages_ReturnsEmptyTourWithZeroTotals()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync(
             "/tours", new { name = TestNames.Unique("Empty"), stageIds = Array.Empty<Guid>() }, TestRun.Token);
@@ -68,7 +68,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_StagesThatDontConnect_AreAccepted()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         // Each stage is between two new lodges, so the first doesn't end where the second starts.
         var first = await TestData.CreateStage(client);
         var second = await TestData.CreateStage(client);
@@ -82,7 +82,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_SameStageTwice_IsAllowed()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var stage = await TestData.CreateStage(client, 1000, 100, 50, 30);
 
         var tour = await TestData.CreateTour(client, stage, stage);
@@ -94,7 +94,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task TwoTours_CanShareAStage()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var shared = await TestData.CreateStage(client);
         var other = await TestData.CreateStage(client);
 
@@ -108,7 +108,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_UnknownStageId_Returns400KeyedByIndex()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var stage = await TestData.CreateStage(client);
 
         var response = await client.PostAsJsonAsync("/tours", new
@@ -129,7 +129,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [InlineData(null)]
     public async Task Create_WithoutName_Returns400KeyedByName(string? name)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync(
             "/tours", new { name, stageIds = Array.Empty<Guid>() }, TestRun.Token);
@@ -143,7 +143,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_WithoutStageIds_Returns400()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync("/tours", new { name = TestNames.Unique("Tour") }, TestRun.Token);
 
@@ -155,7 +155,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [InlineData(201, HttpStatusCode.BadRequest)]
     public async Task Create_NameLength_IsLimitedTo200(int length, HttpStatusCode expected)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync(
             "/tours", new { name = TestNames.Unique(length), stageIds = Array.Empty<Guid>() }, TestRun.Token);
@@ -168,7 +168,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [InlineData(2001, HttpStatusCode.BadRequest)]
     public async Task Create_DescriptionLength_IsLimitedTo2000(int length, HttpStatusCode expected)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync("/tours", new
         {
@@ -186,7 +186,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [InlineData("", null)]
     public async Task Create_TrimsDescription_AndStoresBlankAsNull(string description, string? expected)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var name = TestNames.Unique("Tour");
 
         var response = await client.PostAsJsonAsync(
@@ -202,7 +202,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task GetById_UnknownId_Returns404()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.GetAsync($"/tours/{Guid.NewGuid()}", TestRun.Token);
 
@@ -212,7 +212,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task List_ShowsCreatedTour_WithStageCountAndTotals()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var first = await TestData.CreateStage(client, 8200, 650, 1320, 210);
         var second = await TestData.CreateStage(client, 5000, 900, 100, 180);
         var tour = await TestData.CreateTour(client, first, second, first);
@@ -235,7 +235,7 @@ public class ToursEndpointTests(ApiFactory factory)
     [Fact]
     public async Task List_IsSortedByName()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var suffix = Guid.NewGuid().ToString("N");
         var zillertal = await PostTour(client, $"Zillertal {suffix}");
         var alta = await PostTour(client, $"Alta Via {suffix}");

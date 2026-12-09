@@ -14,7 +14,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_ThenGetById_ReturnsSameLodge()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var name = TestNames.Unique("Refuge du Goûter");
 
@@ -39,7 +39,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [InlineData("""{ }""")]
     public async Task Create_WithoutName_Returns400(string json)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsync(
             "/lodges", new StringContent(json, Encoding.UTF8, "application/json"), TestRun.Token);
@@ -53,7 +53,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [InlineData(null)]
     public async Task Create_InvalidName_KeysErrorByJsonPropertyName(string? name)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync("/lodges", new { name }, TestRun.Token);
 
@@ -68,7 +68,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [InlineData(201, HttpStatusCode.BadRequest)]
     public async Task Create_NameLength_IsLimitedTo200(int length, HttpStatusCode expected)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync("/lodges", new { name = TestNames.Unique(length) }, TestRun.Token);
 
@@ -78,7 +78,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_TrimsName()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var name = TestNames.Unique("Cabane de Moiry");
 
@@ -92,7 +92,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_NameLength_IsCheckedAfterTrimming()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.PostAsJsonAsync(
             "/lodges", new { name = $"  {TestNames.Unique(200)}  " }, TestRun.Token);
@@ -105,7 +105,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [InlineData("  {0}  ")]
     public async Task Create_DuplicateName_Returns409KeyedByName(string duplicateFormat)
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var name = TestNames.Unique("Monte Rosa Hut");
         await CreateLodge(client, name);
 
@@ -123,7 +123,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_NameDifferingOnlyInCase_Returns409()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var name = TestNames.Unique("Monte Rosa Hut");
         await CreateLodge(client, name);
 
@@ -135,7 +135,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task Create_NameDifferingOnlyInAccents_IsAllowed()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         var suffix = Guid.NewGuid().ToString("N");
         await CreateLodge(client, $"Refuge du Gouter {suffix}");
 
@@ -148,7 +148,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task GetById_UnknownId_Returns404()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.GetAsync($"/lodges/{Guid.NewGuid()}", TestRun.Token);
 
@@ -158,7 +158,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task GetById_NonGuidId_Returns404()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
 
         var response = await client.GetAsync("/lodges/not-a-guid", TestRun.Token);
 
@@ -168,7 +168,7 @@ public class LodgesEndpointTests(ApiFactory factory)
     [Fact]
     public async Task List_IsSortedByName()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.AdminClient();
         // Created in alphabetical order, so sorting newest first would put them the other way round.
         var aiguille = await CreateLodge(client, TestNames.Unique("Aiguille Hut"));
         var zermatt = await CreateLodge(client, TestNames.Unique("Zermatt Hut"));

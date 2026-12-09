@@ -1,5 +1,7 @@
+using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Data;
 using Alpinarc.Api.Setup;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +49,7 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
         return lodge;
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     [EndpointName("CreateLodge")]
     [EnableRateLimiting(RateLimitPolicies.Writes)]
@@ -54,6 +57,8 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
     [ProducesResponseType<LodgeResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<LodgeResponse>> Create(
         CreateLodgeRequest request, CancellationToken cancellationToken)
