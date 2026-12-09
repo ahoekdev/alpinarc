@@ -26,7 +26,7 @@ export function LoginForm() {
   const queryClient = useQueryClient();
   const router = useRouter();
   // A signed-in user never sees this page: proxy.ts sends them on.
-  const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
+  const searchParams = useSearchParams();
 
   const {
     register,
@@ -47,7 +47,9 @@ export function LoginForm() {
         // so don't leave the password in it.
         reset();
         await refreshSession(queryClient);
-        router.replace(returnTo);
+        router.replace(
+          safeReturnTo(searchParams.get("returnTo"), window.location.origin),
+        );
       },
     },
   });

@@ -58,6 +58,8 @@ Migrations live in `api/src/Alpinarc.Api/Data/Migrations/` and are applied expli
 
 The API tests start their own throwaway Postgres container (Testcontainers), so Docker must be running for `just check` and `just check-api`.
 
+The web app's unit tests use Vitest and sit next to the code they test (`*.test.ts`). Run them with `npm test` in `web/`, or `npx vitest` to rerun on every change.
+
 ## Accounts
 
 The API has user accounts (ASP.NET Core Identity), with a session cookie rather than bearer tokens:

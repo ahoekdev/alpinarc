@@ -26,22 +26,23 @@ export function isSignedOutPath(pathname: string): boolean {
   return (signedOutPaths as readonly string[]).includes(pathname);
 }
 
-/** A stand-in origin: `returnTo` is resolved against it to see where it leads. */
-const ownOrigin = "https://returnto.invalid";
-
 /**
- * Where to go after logging in. Only a path on this site counts, so the
- * parameter can't be used as an open redirect. It is resolved as the browser
- * would resolve it: a string check alone misses values such as `/\t/evil.com`,
- * because URL parsing drops tabs and newlines and reads `//evil.com`.
+ * Where to go after logging in: `value` when it stays on `origin`, this
+ * site's own, and `/` otherwise, so the parameter can't be used as an open
+ * redirect. The value is resolved as the browser would resolve it: a string
+ * check alone misses values such as `/\t/evil.com`, because URL parsing drops
+ * tabs and newlines and reads `//evil.com`.
  */
-export function safeReturnTo(value: string | null | undefined): string {
+export function safeReturnTo(
+  value: string | null | undefined,
+  origin: string,
+): string {
   if (!value) {
     return "/";
   }
   try {
-    const url = new URL(value, ownOrigin);
-    if (url.origin !== ownOrigin) {
+    const url = new URL(value, origin);
+    if (url.origin !== new URL(origin).origin) {
       return "/";
     }
     return url.pathname + url.search + url.hash;

@@ -3,6 +3,7 @@ import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
 import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import {
   isAdminPath,
+  isProtectedPath,
   isSignedOutPath,
   loginUrl,
   safeReturnTo,
@@ -18,16 +19,21 @@ import {
  * - signed in, but not an admin, on an `/add` page: a 404, so the admin pages
  *   aren't revealed
  *
- * The API's `[Authorize]` stays the real protection. Keep `matcher` in step
- * with `protectedPaths` and `signedOutPaths` in `lib/auth/paths.ts`.
+ * Which pages those are is up to `protectedPaths` and `signedOutPaths` in
+ * `lib/auth/paths.ts`; every other page goes straight through. The API's
+ * `[Authorize]` stays the real protection.
  */
 export async function proxy(request: NextRequest) {
-  const { pathname, search, searchParams } = request.nextUrl;
+  const { pathname, search, searchParams, origin } = request.nextUrl;
+  if (!isProtectedPath(pathname) && !isSignedOutPath(pathname)) {
+    return NextResponse.next();
+  }
+
   const user = await currentUser(request);
 
   if (isSignedOutPath(pathname)) {
     if (user) {
-      const returnTo = safeReturnTo(searchParams.get("returnTo"));
+      const returnTo = safeReturnTo(searchParams.get("returnTo"), origin);
       return NextResponse.redirect(new URL(returnTo, request.url));
     }
     return NextResponse.next();
@@ -47,13 +53,11 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
+  // Every page, so the list of guarded pages lives only in paths.ts. Not the
+  // /api rewrite, build assets or metadata files (the pattern from the Next
+  // docs).
   matcher: [
-    "/account",
-    "/lodges/add",
-    "/stages/add",
-    "/tours/add",
-    "/login",
-    "/register",
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };
 
