@@ -40,11 +40,6 @@ public class FavoritesController(AlpinarcDbContext db) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AddLodge(Guid id, CancellationToken cancellationToken)
     {
-        if (!await db.Lodges.AnyAsync(l => l.Id == id, cancellationToken))
-        {
-            return NotFound();
-        }
-
         db.LodgeFavorites.Add(new LodgeFavorite { UserId = UserId, LodgeId = id });
 
         try
@@ -66,6 +61,14 @@ public class FavoritesController(AlpinarcDbContext db) : ControllerBase
         })
         {
             return Unauthorized();
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.ForeignKeyViolation,
+            ConstraintName: "fk_lodge_favorites_lodges_lodge_id",
+        })
+        {
+            return NotFound();
         }
 
         return NoContent();
