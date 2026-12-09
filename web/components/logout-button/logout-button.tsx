@@ -8,7 +8,7 @@ import { isProtectedPath } from "@/lib/auth/paths";
 import { clearSession } from "@/lib/auth/session";
 
 type LogoutButtonProps = {
-  variant?: "primary" | "text";
+  variant?: "primary" | "link";
 };
 
 /**

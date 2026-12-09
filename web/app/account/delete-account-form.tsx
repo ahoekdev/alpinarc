@@ -35,12 +35,7 @@ export function DeleteAccountForm() {
       },
     },
   });
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(DeleteAccountFormValues),
     defaultValues: { password: "", confirm: false as unknown as true },
   });
@@ -48,29 +43,32 @@ export function DeleteAccountForm() {
   function onSubmit({ password }: DeleteAccountFormValues) {
     deleteAccount.mutate(
       { data: { password } },
-      { onError: (error) => applyServerErrors(error, setError, ["password"]) },
+      {
+        onError: (error) =>
+          applyServerErrors(error, form.setError, ["password"]),
+      },
     );
   }
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
-      error={errors.root?.server?.message}
+      onSubmit={form.handleSubmit(onSubmit)}
+      error={form.formState.errors.root?.server?.message}
     >
       <p>This deletes your account for good. It can&apos;t be undone.</p>
-      <Field label="Password" error={errors.password?.message}>
+      <Field label="Password" error={form.formState.errors.password?.message}>
         <Input
           type="password"
           autoComplete="current-password"
           maxLength={deleteAccountBodyPasswordMax}
           required
-          {...register("password")}
+          {...form.register("password")}
         />
       </Field>
       <Checkbox
         label="I want to delete my account"
-        error={errors.confirm?.message}
-        {...register("confirm")}
+        error={form.formState.errors.confirm?.message}
+        {...form.register("confirm")}
       />
       <Button
         type="submit"

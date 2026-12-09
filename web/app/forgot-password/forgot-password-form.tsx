@@ -16,12 +16,7 @@ import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function ForgotPasswordForm() {
   const forgotPassword = useForgotPassword();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(ForgotPasswordBody),
     defaultValues: { email: "" },
   });
@@ -39,22 +34,24 @@ export function ForgotPasswordForm() {
   function onSubmit(data: EmailRequest) {
     forgotPassword.mutate(
       { data },
-      { onError: (error) => applyServerErrors(error, setError, ["email"]) },
+      {
+        onError: (error) => applyServerErrors(error, form.setError, ["email"]),
+      },
     );
   }
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
-      error={errors.root?.server?.message}
+      onSubmit={form.handleSubmit(onSubmit)}
+      error={form.formState.errors.root?.server?.message}
     >
-      <Field label="Email" error={errors.email?.message}>
+      <Field label="Email" error={form.formState.errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           maxLength={forgotPasswordBodyEmailMax}
           required
-          {...register("email")}
+          {...form.register("email")}
         />
       </Field>
       <Button type="submit" disabled={forgotPassword.isPending}>

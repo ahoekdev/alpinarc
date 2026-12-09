@@ -6,17 +6,17 @@ import { useSession } from "@/lib/auth/session";
 import { DeleteAccountForm } from "./delete-account-form";
 
 export function AccountDetails() {
-  const { data: user } = useSession();
+  const session = useSession();
 
   // Also after logging out here, while the page moves on to `/`.
-  if (!user) {
+  if (!session.data) {
     return <LoadingState entityName="your account" />;
   }
 
   return (
     <>
       <p>
-        Signed in as <strong>{user.email}</strong>
+        Signed in as <strong>{session.data.email}</strong>
       </p>
       <div>
         <LogoutButton />

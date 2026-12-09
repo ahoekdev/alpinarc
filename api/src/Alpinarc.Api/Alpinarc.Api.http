@@ -76,6 +76,21 @@ GET {{baseUrl}}/account/me
 
 ###
 
+# Favorites. Copy a lodge id from GET /lodges.
+@lodgeId = 00000000-0000-0000-0000-000000000000
+
+GET {{baseUrl}}/favorites/lodges
+
+###
+
+PUT {{baseUrl}}/favorites/lodges/{{lodgeId}}
+
+###
+
+DELETE {{baseUrl}}/favorites/lodges/{{lodgeId}}
+
+###
+
 POST {{baseUrl}}/account/logout
 
 ###
