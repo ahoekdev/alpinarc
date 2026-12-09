@@ -35,7 +35,7 @@ just api   # http://localhost:5033
 just web   # http://localhost:3000
 ```
 
-The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens its form at `/lodges/add`, `/stages/add` or `/tours/add`. To be an admin locally, add your address to `Auth:AdminEmails` (for example `Auth__AdminEmails__0=you@example.com just api`), then sign up and confirm it. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
+The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens its form at `/lodges/add`, `/stages/add` or `/tours/add`. Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
 In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
 
