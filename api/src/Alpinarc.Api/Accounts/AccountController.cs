@@ -18,7 +18,8 @@ namespace Alpinarc.Api.Accounts;
 /// state: together with the SameSite=Lax cookie, that is the CSRF protection.
 ///
 /// Account enumeration is only partly closed: login answers the same for an unknown address and a
-/// wrong password, and resend confirmation and forgot password always answer 204. But register says
+/// wrong password (but skips the password hash for an unknown address, so its timing can tell the
+/// two apart), and resend confirmation and forgot password always answer 204. But register says
 /// "already registered", an unconfirmed or locked account answers 403 or 423 without needing the
 /// password, and emails are sent inline, so response times can differ.
 /// </summary>
@@ -78,7 +79,7 @@ public sealed partial class AccountController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
     {
-        if (await FindUserForLink(request.UserId, request.Code) is not var (user, code))
+        if (await FindUserForLink(request.UserId, request.Code) is not ({ } user, { } code))
         {
             return InvalidLinkProblem();
         }
@@ -201,7 +202,7 @@ public sealed partial class AccountController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
-        if (await FindUserForLink(request.UserId, request.Code) is not var (user, code))
+        if (await FindUserForLink(request.UserId, request.Code) is not ({ } user, { } code))
         {
             return InvalidLinkProblem();
         }

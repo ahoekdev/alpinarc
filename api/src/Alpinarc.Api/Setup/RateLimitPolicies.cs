@@ -13,8 +13,8 @@ public static class RateLimitPolicies
     public const string Login = "login";
 
     /// <summary>
-    /// Account endpoints that send email or take a code from one (register, resend confirmation,
-    /// forgot and reset password), per client IP by <c>RateLimiting:AccountEmailsPerMinute</c>.
+    /// Account endpoints that send email or take a code from one (register, confirm email, resend
+    /// confirmation, forgot and reset password), per client IP by <c>RateLimiting:AccountEmailsPerMinute</c>.
     /// </summary>
     public const string AccountEmails = "account-emails";
 

@@ -32,7 +32,4 @@ public sealed record LodgeResponse(Guid Id, string Name, DateTimeOffset CreatedA
 }
 
 /// <summary>A lodge as part of another response, such as the start or end of a stage.</summary>
-public sealed record LodgeSummary(Guid Id, string Name)
-{
-    public static LodgeSummary From(Lodge lodge) => new(lodge.Id, lodge.Name);
-}
+public sealed record LodgeSummary(Guid Id, string Name);

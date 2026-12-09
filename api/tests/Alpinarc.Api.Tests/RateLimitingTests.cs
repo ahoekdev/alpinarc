@@ -70,6 +70,7 @@ public class RateLimitingTests(ApiFactory factory)
     [InlineData("/account/resend-confirmation")]
     [InlineData("/account/forgot-password")]
     [InlineData("/account/reset-password")]
+    [InlineData("/account/confirm-email")]
     public async Task AccountEmails_OverLimit_Returns429(string path)
     {
         using var limited = factory.WithWebHostBuilder(builder =>

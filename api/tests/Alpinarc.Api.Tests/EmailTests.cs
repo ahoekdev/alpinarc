@@ -1,5 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
 using Alpinarc.Api.Accounts;
@@ -129,8 +129,7 @@ public class EmailTests
         return results;
     }
 
-    // The sender owns the HttpClient; the handler is disposed by each test.
-    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The sender takes the client.")]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The HttpClient only wraps the handler, which each test disposes.")]
     private static ResendEmailSender CreateResendSender(StubHandler handler) => new(
         new HttpClient(handler) { BaseAddress = ResendEmailSender.BaseAddress },
         Options.Create(new EmailOptions

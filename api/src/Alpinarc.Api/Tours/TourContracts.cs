@@ -28,8 +28,8 @@ public sealed class CreateTourRequest
 }
 
 /// <summary>
-/// Sums over a tour's stages; all 0 for an empty tour. <see langword="long"/>, because a tour
-/// has no limit on its number of stages.
+/// Sums over a tour's stages; all 0 for an empty tour. <see langword="long"/>, because the
+/// database itself puts no limit on a tour's number of stages.
 /// </summary>
 public sealed record TourTotals(long DistanceMeters, long AscentMeters, long DescentMeters, long DurationMinutes)
 {
