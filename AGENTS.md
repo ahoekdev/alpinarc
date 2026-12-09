@@ -14,6 +14,14 @@
 
 - Never change state in a GET endpoint. The session cookie is `SameSite=Lax`, which browsers still send on cross-site GET navigations, so the CSRF protection relies on every state change being a POST, PUT, PATCH or DELETE that only accepts JSON. A PUT or DELETE without a body is fine too, because browsers can't send a cross-site PUT or DELETE without a CORS preflight.
 
+## Data access
+
+- Use EF Core (LINQ, `Add` + `SaveChangesAsync`, `ExecuteUpdateAsync`/`ExecuteDeleteAsync`), not raw SQL. Handle constraint violations by catching `DbUpdateException` with an inner `PostgresException`, like `LodgesController.Create` does. Raw SQL only when EF can't express it, with a one-line comment saying why.
+
+## Web code style
+
+- Keep a hook's result whole, in a const named after the hook without `use`, and read it with dot access: `const listLodges = useListLodges()`, then `listLodges.data` and `listLodges.isPending`; `const addFavoriteLodge = useAddFavoriteLodge()`, then `addFavoriteLodge.mutate(...)`; `const session = useSession()`; `const form = useForm(...)`, then `form.register`. No destructuring, so fields are never renamed and never mistaken for another hook's; ESLint enforces that part. React's `useState` and `useRef` are named for the value they hold.
+
 ## Running the apps
 
 - The API runs on http://localhost:5033 and the web app on http://localhost:3000. See the README for the start commands.

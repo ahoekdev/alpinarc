@@ -16,23 +16,23 @@ import { formatNumbers } from "@/lib/format";
 const entityName = "tours";
 
 export function TourList() {
-  const { data: tours, isPending, isError } = useListTours();
+  const listTours = useListTours();
 
-  if (isError) {
+  if (listTours.isError) {
     return <ErrorState entityName={entityName} />;
   }
 
-  if (isPending) {
+  if (listTours.isPending) {
     return <LoadingState entityName={entityName} />;
   }
 
-  if (tours.length === 0) {
+  if (listTours.data.length === 0) {
     return <EmptyState entityName={entityName} />;
   }
 
   return (
     <List>
-      {tours.map((tour) => (
+      {listTours.data.map((tour) => (
         <ListItem key={tour.id}>
           <ListItemContent>
             <Link href={`/tours/${tour.id}`}>{tour.name}</Link>

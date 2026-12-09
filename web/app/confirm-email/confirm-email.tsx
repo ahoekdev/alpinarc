@@ -15,7 +15,7 @@ import { ConfirmEmailBody } from "@/lib/api/__generated__/index.zod";
  */
 export function ConfirmEmail() {
   const searchParams = useSearchParams();
-  const confirm = useConfirmEmail();
+  const confirmEmail = useConfirmEmail();
   const sent = useRef(false);
 
   const link = ConfirmEmailBody.safeParse({
@@ -27,10 +27,10 @@ export function ConfirmEmail() {
     // Once only, also when development mode runs effects twice.
     if (sent.current || !link.success) return;
     sent.current = true;
-    confirm.mutate({ data: link.data });
-  }, [confirm, link.success, link.data]);
+    confirmEmail.mutate({ data: link.data });
+  }, [confirmEmail, link.success, link.data]);
 
-  if (confirm.isSuccess) {
+  if (confirmEmail.isSuccess) {
     return (
       <p role="status">
         Your email address is confirmed. You can now{" "}
@@ -39,7 +39,7 @@ export function ConfirmEmail() {
     );
   }
 
-  if (!link.success || confirm.isError) {
+  if (!link.success || confirmEmail.isError) {
     return (
       <>
         <p role="alert">

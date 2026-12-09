@@ -37,7 +37,7 @@ type TourFormValues = z.infer<typeof TourFormValues>;
 export function TourForm() {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const stages = useListStages();
+  const listStages = useListStages();
 
   const createTour = useCreateTour({
     mutation: {
@@ -51,18 +51,12 @@ export function TourForm() {
     },
   });
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(TourFormValues),
     defaultValues: { name: "", description: "", stages: [] },
   });
 
-  const tourStages = useFieldArray({ control, name: "stages" });
+  const fieldArray = useFieldArray({ control: form.control, name: "stages" });
 
   /**
    * The form field for one of the API's error keys: the names match, except
@@ -71,7 +65,7 @@ export function TourForm() {
   function fieldFor(key: string) {
     if (key === "name" || key === "description") return key;
     const index = Number(/^stageIds\[(\d+)\]$/.exec(key)?.[1]);
-    return index < tourStages.fields.length
+    return index < fieldArray.fields.length
       ? (`stages.${index}.stageId` as const)
       : undefined;
   }
@@ -89,7 +83,7 @@ export function TourForm() {
         onError: (error) =>
           applyServerErrors(
             error,
-            setError,
+            form.setError,
             fieldFor,
             "There was a problem saving the tour.",
           ),
@@ -99,47 +93,52 @@ export function TourForm() {
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={form.handleSubmit(onSubmit)}
       error={
-        stages.isError ? "Could not load stages." : errors.root?.server?.message
+        listStages.isError
+          ? "Could not load stages."
+          : form.formState.errors.root?.server?.message
       }
     >
-      <Field label="Tour name" error={errors.name?.message}>
+      <Field label="Tour name" error={form.formState.errors.name?.message}>
         <Input
           maxLength={createTourBodyNameMax}
           required
-          {...register("name")}
+          {...form.register("name")}
         />
       </Field>
-      <Field label="Description" error={errors.description?.message}>
+      <Field
+        label="Description"
+        error={form.formState.errors.description?.message}
+      >
         <Input
           maxLength={createTourBodyDescriptionMax}
-          {...register("description")}
+          {...form.register("description")}
         />
       </Field>
-      {tourStages.fields.map((field, index) => (
+      {fieldArray.fields.map((field, index) => (
         <div key={field.id} className={styles.stage}>
           <Field
             label={`Stage ${index + 1}`}
-            error={errors.stages?.[index]?.stageId?.message}
+            error={form.formState.errors.stages?.[index]?.stageId?.message}
           >
-            <Select required {...register(`stages.${index}.stageId`)}>
+            <Select required {...form.register(`stages.${index}.stageId`)}>
               <option value="" disabled>
-                {stages.isPending ? "Loading stages…" : "Choose a stage"}
+                {listStages.isPending ? "Loading stages…" : "Choose a stage"}
               </option>
-              {stages.data?.map((stage) => (
+              {listStages.data?.map((stage) => (
                 <option key={stage.id} value={stage.id}>
                   {formatStage(stage)}
                 </option>
               ))}
             </Select>
           </Field>
-          <Button type="button" onClick={() => tourStages.remove(index)}>
+          <Button type="button" onClick={() => fieldArray.remove(index)}>
             Remove
           </Button>
         </div>
       ))}
-      <Button type="button" onClick={() => tourStages.append({ stageId: "" })}>
+      <Button type="button" onClick={() => fieldArray.append({ stageId: "" })}>
         Add stage
       </Button>
       <Button type="submit" disabled={createTour.isPending}>

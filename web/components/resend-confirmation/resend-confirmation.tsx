@@ -19,18 +19,13 @@ import { applyServerErrors } from "@/lib/forms/apply-server-errors";
  * the address has an unconfirmed account, and so does this.
  */
 export function ResendConfirmation({ email = "" }: { email?: string }) {
-  const resend = useResendConfirmation();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const resendConfirmation = useResendConfirmation();
+  const form = useForm({
     resolver: zodResolver(ResendConfirmationBody),
     defaultValues: { email },
   });
 
-  if (resend.isSuccess) {
+  if (resendConfirmation.isSuccess) {
     return (
       <p role="status">
         If that address has an account that still needs confirming, we&apos;ve
@@ -40,27 +35,29 @@ export function ResendConfirmation({ email = "" }: { email?: string }) {
   }
 
   function onSubmit(data: EmailRequest) {
-    resend.mutate(
+    resendConfirmation.mutate(
       { data },
-      { onError: (error) => applyServerErrors(error, setError, ["email"]) },
+      {
+        onError: (error) => applyServerErrors(error, form.setError, ["email"]),
+      },
     );
   }
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
-      error={errors.root?.server?.message}
+      onSubmit={form.handleSubmit(onSubmit)}
+      error={form.formState.errors.root?.server?.message}
     >
-      <Field label="Email" error={errors.email?.message}>
+      <Field label="Email" error={form.formState.errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           maxLength={resendConfirmationBodyEmailMax}
           required
-          {...register("email")}
+          {...form.register("email")}
         />
       </Field>
-      <Button type="submit" disabled={resend.isPending}>
+      <Button type="submit" disabled={resendConfirmation.isPending}>
         Send a new confirmation email
       </Button>
     </Form>

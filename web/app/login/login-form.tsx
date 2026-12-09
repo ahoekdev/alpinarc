@@ -28,14 +28,7 @@ export function LoginForm() {
   // A signed-in user never sees this page: proxy.ts sends them on.
   const searchParams = useSearchParams();
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    getValues,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(LoginBody),
     defaultValues: { email: "", password: "" },
   });
@@ -45,7 +38,7 @@ export function LoginForm() {
       onSuccess: async () => {
         // Next keeps a visited page's state around for when you come back,
         // so don't leave the password in it.
-        reset();
+        form.reset();
         await refreshSession(queryClient);
         router.replace(
           safeReturnTo(searchParams.get("returnTo"), window.location.origin),
@@ -61,7 +54,7 @@ export function LoginForm() {
         // 401: "Invalid email or password.", 403: confirm your email first,
         // 423: locked out. Each comes as the problem's title.
         onError: (error) =>
-          applyServerErrors(error, setError, ["email", "password"]),
+          applyServerErrors(error, form.setError, ["email", "password"]),
       },
     );
   }
@@ -71,32 +64,34 @@ export function LoginForm() {
   return (
     <>
       <Form
-        onSubmit={handleSubmit(onSubmit)}
-        error={errors.root?.server?.message}
+        onSubmit={form.handleSubmit(onSubmit)}
+        error={form.formState.errors.root?.server?.message}
       >
-        <Field label="Email" error={errors.email?.message}>
+        <Field label="Email" error={form.formState.errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
             maxLength={loginBodyEmailMax}
             required
-            {...register("email")}
+            {...form.register("email")}
           />
         </Field>
-        <Field label="Password" error={errors.password?.message}>
+        <Field label="Password" error={form.formState.errors.password?.message}>
           <Input
             type="password"
             autoComplete="current-password"
             maxLength={loginBodyPasswordMax}
             required
-            {...register("password")}
+            {...form.register("password")}
           />
         </Field>
         <Button type="submit" disabled={login.isPending}>
           Log in
         </Button>
       </Form>
-      {needsConfirmation && <ResendConfirmation email={getValues("email")} />}
+      {needsConfirmation && (
+        <ResendConfirmation email={form.getValues("email")} />
+      )}
       <p>
         <Link href="/forgot-password">Forgot your password?</Link>
       </p>

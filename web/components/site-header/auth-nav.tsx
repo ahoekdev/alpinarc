@@ -10,15 +10,15 @@ import styles from "./site-header.module.css";
  * in. Nothing while the session loads, so the header doesn't flicker.
  */
 export function AuthNav() {
-  const { data: user, isPending } = useSession();
+  const session = useSession();
 
-  if (isPending) {
+  if (session.isPending) {
     return null;
   }
 
   return (
     <nav className={styles.auth} aria-label="Account">
-      {user ? (
+      {session.data ? (
         <>
           <Link href="/account">Account</Link>
           <LogoutButton variant="link" />
