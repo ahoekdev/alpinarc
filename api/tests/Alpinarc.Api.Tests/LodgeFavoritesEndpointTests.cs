@@ -1,4 +1,6 @@
+using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
@@ -73,6 +75,24 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         var response = await client.PutAsync($"/lodges/{Guid.NewGuid()}/favorite", null, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Put_AfterTheAccountWasDeletedElsewhere_Returns401()
+    {
+        using var admin = await factory.AdminClient();
+        var lodge = await TestData.CreateLodge(admin);
+        var (client, email) = await factory.SignedIn();
+        using var _ = client;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            await users.DeleteAsync((await users.FindByEmailAsync(email))!);
+        }
+
+        var response = await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

@@ -103,9 +103,18 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
 
         // ON CONFLICT DO NOTHING keeps this idempotent when two requests race.
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        await db.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO lodge_favorites (user_id, lodge_id) VALUES ({userId}, {id}) ON CONFLICT DO NOTHING",
-            cancellationToken);
+        try
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO lodge_favorites (user_id, lodge_id) VALUES ({userId}, {id}) ON CONFLICT DO NOTHING",
+                cancellationToken);
+        }
+        // The account was deleted, but this session's cookie lives until Identity rechecks it.
+        catch (PostgresException exception) when (exception is
+        { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "fk_lodge_favorites_users_user_id" })
+        {
+            return Unauthorized();
+        }
         return NoContent();
     }
 
