@@ -17,9 +17,9 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         using var client = factory.CreateHttpsClient();
         var id = Guid.NewGuid();
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/account/favorite-lodges", TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsync($"/lodges/{id}/favorite", null, TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync($"/lodges/{id}/favorite", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/favorites/lodges", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsync($"/favorites/lodges/{id}", null, TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync($"/favorites/lodges/{id}", TestRun.Token)).StatusCode);
     }
 
     [Fact]
@@ -30,10 +30,10 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         var (client, _) = await factory.SignedIn();
         using var _ = client;
 
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token)).StatusCode);
 
-        Assert.Equal([lodge.Id], (await client.GetFromJsonAsync<Guid[]>("/account/favorite-lodges", TestRun.Token))!);
+        Assert.Equal([lodge.Id], (await client.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
     }
 
     [Fact]
@@ -45,10 +45,10 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         using var _ = client;
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 8)
-            .Select(_ => client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token)));
+            .Select(_ => client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token)));
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
-        Assert.Equal([lodge.Id], (await client.GetFromJsonAsync<Guid[]>("/account/favorite-lodges", TestRun.Token))!);
+        Assert.Equal([lodge.Id], (await client.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
     }
 
     [Fact]
@@ -58,12 +58,12 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         var lodge = await TestData.CreateLodge(admin);
         var (client, _) = await factory.SignedIn();
         using var _ = client;
-        await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token);
+        await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/lodges/{lodge.Id}/favorite", TestRun.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/lodges/{lodge.Id}/favorite", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/favorites/lodges/{lodge.Id}", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/favorites/lodges/{lodge.Id}", TestRun.Token)).StatusCode);
 
-        Assert.Empty((await client.GetFromJsonAsync<Guid[]>("/account/favorite-lodges", TestRun.Token))!);
+        Assert.Empty((await client.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         var (client, _) = await factory.SignedIn();
         using var _ = client;
 
-        var response = await client.PutAsync($"/lodges/{Guid.NewGuid()}/favorite", null, TestRun.Token);
+        var response = await client.PutAsync($"/favorites/lodges/{Guid.NewGuid()}", null, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -90,7 +90,7 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
             await users.DeleteAsync((await users.FindByEmailAsync(email))!);
         }
 
-        var response = await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token);
+        var response = await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -102,7 +102,7 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         var lodge = await TestData.CreateLodge(admin);
         var (client, _) = await factory.SignedIn();
         using var _ = client;
-        await client.PutAsync($"/lodges/{lodge.Id}/favorite", null, TestRun.Token);
+        await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
 
         var delete = await client.PostAsJsonAsync("/account/delete", new { password = Accounts.Password }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);

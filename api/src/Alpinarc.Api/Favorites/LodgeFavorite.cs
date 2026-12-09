@@ -1,4 +1,4 @@
-namespace Alpinarc.Api.Lodges;
+namespace Alpinarc.Api.Favorites;
 
 /// <summary>A lodge a user has marked as a favorite.</summary>
 public sealed class LodgeFavorite

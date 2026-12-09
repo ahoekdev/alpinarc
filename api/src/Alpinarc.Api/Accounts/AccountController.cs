@@ -1,8 +1,5 @@
-using System.Security.Claims;
 using System.Text;
-using Alpinarc.Api.Data;
 using Alpinarc.Api.Email;
-using Microsoft.EntityFrameworkCore;
 using Alpinarc.Api.Setup;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -27,7 +24,6 @@ namespace Alpinarc.Api.Accounts;
 public sealed partial class AccountController(
     UserManager<User> userManager,
     SignInManager<User> signInManager,
-    AlpinarcDbContext db,
     IEmailSender emailSender,
     IOptions<WebOptions> webOptions,
     ILogger<AccountController> logger) : ControllerBase
@@ -158,22 +154,6 @@ public sealed partial class AccountController(
             return Unauthorized();
         }
         return new CurrentUserResponse(user.Email!, User.IsInRole(Roles.Admin));
-    }
-
-    /// <summary>The IDs of the signed-in user's favorite lodges.</summary>
-    [Authorize]
-    [HttpGet("favorite-lodges")]
-    [EndpointName("ListFavoriteLodges")]
-    [ProducesResponseType<Guid[]>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<Guid[]> FavoriteLodges(CancellationToken cancellationToken)
-    {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        return await db.LodgeFavorites
-            .Where(f => f.UserId == userId)
-            .OrderBy(f => f.CreatedAt)
-            .Select(f => f.LodgeId)
-            .ToArrayAsync(cancellationToken);
     }
 
     /// <summary>Sends a password-reset email, but only for a confirmed account. Always 204.</summary>

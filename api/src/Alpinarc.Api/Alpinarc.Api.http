@@ -79,15 +79,15 @@ GET {{baseUrl}}/account/me
 # Favorites. Copy a lodge id from GET /lodges.
 @lodgeId = 00000000-0000-0000-0000-000000000000
 
-GET {{baseUrl}}/account/favorite-lodges
+GET {{baseUrl}}/favorites/lodges
 
 ###
 
-PUT {{baseUrl}}/lodges/{{lodgeId}}/favorite
+PUT {{baseUrl}}/favorites/lodges/{{lodgeId}}
 
 ###
 
-DELETE {{baseUrl}}/lodges/{{lodgeId}}/favorite
+DELETE {{baseUrl}}/favorites/lodges/{{lodgeId}}
 
 ###
 

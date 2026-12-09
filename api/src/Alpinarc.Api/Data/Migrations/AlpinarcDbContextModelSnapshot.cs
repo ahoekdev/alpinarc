@@ -136,7 +136,7 @@ namespace Alpinarc.Api.Data.Migrations
                     b.ToTable("lodges", (string)null);
                 });
 
-            modelBuilder.Entity("Alpinarc.Api.Lodges.LodgeFavorite", b =>
+            modelBuilder.Entity("Alpinarc.Api.Favorites.LodgeFavorite", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -383,7 +383,7 @@ namespace Alpinarc.Api.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
-            modelBuilder.Entity("Alpinarc.Api.Lodges.LodgeFavorite", b =>
+            modelBuilder.Entity("Alpinarc.Api.Favorites.LodgeFavorite", b =>
                 {
                     b.HasOne("Alpinarc.Api.Lodges.Lodge", null)
                         .WithMany()

@@ -1,4 +1,5 @@
 using Alpinarc.Api.Accounts;
+using Alpinarc.Api.Favorites;
 using Alpinarc.Api.Lodges;
 using Alpinarc.Api.Stages;
 using Alpinarc.Api.Tours;

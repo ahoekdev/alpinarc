@@ -426,10 +426,45 @@
         }
       }
     },
-    "/lodges/{id}/favorite": {
+    "/favorites/lodges": {
+      "get": {
+        "tags": [
+          "Favorites"
+        ],
+        "summary": "The IDs of the signed-in user's favorite lodges.",
+        "operationId": "ListFavoriteLodges",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/favorites/lodges/{id}": {
       "put": {
         "tags": [
-          "Lodges"
+          "Favorites"
         ],
         "operationId": "AddFavoriteLodge",
         "parameters": [
@@ -474,7 +509,7 @@
       },
       "delete": {
         "tags": [
-          "Lodges"
+          "Favorites"
         ],
         "operationId": "RemoveFavoriteLodge",
         "parameters": [
@@ -763,41 +798,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CurrentUserResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/account/favorite-lodges": {
-      "get": {
-        "tags": [
-          "Account"
-        ],
-        "summary": "The IDs of the signed-in user's favorite lodges.",
-        "operationId": "ListFavoriteLodges",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
                 }
               }
             }
@@ -1479,6 +1479,9 @@
     },
     {
       "name": "Lodges"
+    },
+    {
+      "name": "Favorites"
     },
     {
       "name": "Account"

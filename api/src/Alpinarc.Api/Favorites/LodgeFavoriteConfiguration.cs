@@ -1,8 +1,9 @@
 using Alpinarc.Api.Accounts;
+using Alpinarc.Api.Lodges;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Alpinarc.Api.Lodges;
+namespace Alpinarc.Api.Favorites;
 
 public class LodgeFavoriteConfiguration : IEntityTypeConfiguration<LodgeFavorite>
 {
