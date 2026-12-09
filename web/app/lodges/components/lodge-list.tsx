@@ -81,31 +81,22 @@ function FavoriteLodgeButton({
   const queryClient = useQueryClient();
   const queryKey = getListFavoriteLodgesQueryKey();
 
+  // The heart changes at once and rolls back if the request fails.
   // Same scope per lodge, so its requests run in click order.
-  const mutation = (setFavorite: boolean) => ({
+  const mutation = (favorite: boolean) => ({
     scope: { id },
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<string[]>(queryKey);
-      queryClient.setQueryData<string[]>(queryKey, (ids = []) =>
-        setFavorite
-          ? [...ids.filter((i) => i !== id), id]
-          : ids.filter((i) => i !== id),
+      const previous = queryClient.getQueryData<string[]>(queryKey) ?? [];
+      queryClient.setQueryData(
+        queryKey,
+        favorite ? [...previous, id] : previous.filter((i) => i !== id),
       );
-      return { previous };
+      return previous;
     },
-    onError: (
-      _error: unknown,
-      _variables: unknown,
-      context?: { previous?: string[] },
-    ) => queryClient.setQueryData(queryKey, context?.previous),
-    // Refetch only after this lodge's last queued request, so the heart doesn't blink back.
-    onSettled: () => {
-      const pending = queryClient.isMutating({
-        predicate: (m) => m.options.scope?.id === id,
-      });
-      if (pending === 1) return queryClient.invalidateQueries({ queryKey });
-    },
+    onError: (_error: unknown, _variables: unknown, previous?: string[]) =>
+      queryClient.setQueryData(queryKey, previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
   const add = useAddFavoriteLodge({ mutation: mutation(true) });
   const remove = useRemoveFavoriteLodge({ mutation: mutation(false) });
