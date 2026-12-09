@@ -18,13 +18,13 @@ import {
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function RegisterForm() {
-  const registerAccount = useRegister();
+  const register = useRegister();
   const form = useForm({
     resolver: zodResolver(RegisterBody),
     defaultValues: { email: "", password: "" },
   });
 
-  if (registerAccount.isSuccess) {
+  if (register.isSuccess) {
     return (
       <p role="status">
         Check your inbox to confirm your account. The email has a link to click.
@@ -33,7 +33,7 @@ export function RegisterForm() {
   }
 
   function onSubmit(data: RegisterRequest) {
-    registerAccount.mutate(
+    register.mutate(
       { data },
       {
         onError: (error) =>
@@ -70,7 +70,7 @@ export function RegisterForm() {
             {...form.register("password")}
           />
         </Field>
-        <Button type="submit" disabled={registerAccount.isPending}>
+        <Button type="submit" disabled={register.isPending}>
           Sign up
         </Button>
       </Form>

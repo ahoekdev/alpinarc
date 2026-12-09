@@ -14,23 +14,23 @@ import { useListLodges } from "@/lib/api/__generated__";
 const entityName = "lodges";
 
 export function LodgeList() {
-  const lodges = useListLodges();
+  const listLodges = useListLodges();
 
-  if (lodges.isError) {
+  if (listLodges.isError) {
     return <ErrorState entityName={entityName} />;
   }
 
-  if (lodges.isPending) {
+  if (listLodges.isPending) {
     return <LoadingState entityName={entityName} />;
   }
 
-  if (lodges.data.length === 0) {
+  if (listLodges.data.length === 0) {
     return <EmptyState entityName={entityName} />;
   }
 
   return (
     <List>
-      {lodges.data.map((lodge) => (
+      {listLodges.data.map((lodge) => (
         <ListItem key={lodge.id}>
           <ListItemContent>{lodge.name}</ListItemContent>
           <ListItemMeta>

@@ -40,7 +40,7 @@ const fields = [
 export function StageForm() {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const lodges = useListLodges();
+  const listLodges = useListLodges();
 
   const createStage = useCreateStage({
     mutation: {
@@ -81,7 +81,7 @@ export function StageForm() {
     <Form
       onSubmit={form.handleSubmit(onSubmit)}
       error={
-        lodges.isError
+        listLodges.isError
           ? "Could not load lodges."
           : form.formState.errors.root?.server?.message
       }
@@ -91,12 +91,18 @@ export function StageForm() {
         error={form.formState.errors.fromLodgeId?.message}
       >
         <Select required {...form.register("fromLodgeId")}>
-          <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
+          <LodgeOptions
+            lodges={listLodges.data}
+            isPending={listLodges.isPending}
+          />
         </Select>
       </Field>
       <Field label="To lodge" error={form.formState.errors.toLodgeId?.message}>
         <Select required {...form.register("toLodgeId")}>
-          <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
+          <LodgeOptions
+            lodges={listLodges.data}
+            isPending={listLodges.isPending}
+          />
         </Select>
       </Field>
       <Field

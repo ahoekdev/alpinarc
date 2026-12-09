@@ -37,7 +37,7 @@ type TourFormValues = z.infer<typeof TourFormValues>;
 export function TourForm() {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const stages = useListStages();
+  const listStages = useListStages();
 
   const createTour = useCreateTour({
     mutation: {
@@ -56,7 +56,7 @@ export function TourForm() {
     defaultValues: { name: "", description: "", stages: [] },
   });
 
-  const tourStages = useFieldArray({ control: form.control, name: "stages" });
+  const fieldArray = useFieldArray({ control: form.control, name: "stages" });
 
   /**
    * The form field for one of the API's error keys: the names match, except
@@ -65,7 +65,7 @@ export function TourForm() {
   function fieldFor(key: string) {
     if (key === "name" || key === "description") return key;
     const index = Number(/^stageIds\[(\d+)\]$/.exec(key)?.[1]);
-    return index < tourStages.fields.length
+    return index < fieldArray.fields.length
       ? (`stages.${index}.stageId` as const)
       : undefined;
   }
@@ -95,7 +95,7 @@ export function TourForm() {
     <Form
       onSubmit={form.handleSubmit(onSubmit)}
       error={
-        stages.isError
+        listStages.isError
           ? "Could not load stages."
           : form.formState.errors.root?.server?.message
       }
@@ -116,7 +116,7 @@ export function TourForm() {
           {...form.register("description")}
         />
       </Field>
-      {tourStages.fields.map((field, index) => (
+      {fieldArray.fields.map((field, index) => (
         <div key={field.id} className={styles.stage}>
           <Field
             label={`Stage ${index + 1}`}
@@ -124,21 +124,21 @@ export function TourForm() {
           >
             <Select required {...form.register(`stages.${index}.stageId`)}>
               <option value="" disabled>
-                {stages.isPending ? "Loading stages…" : "Choose a stage"}
+                {listStages.isPending ? "Loading stages…" : "Choose a stage"}
               </option>
-              {stages.data?.map((stage) => (
+              {listStages.data?.map((stage) => (
                 <option key={stage.id} value={stage.id}>
                   {formatStage(stage)}
                 </option>
               ))}
             </Select>
           </Field>
-          <Button type="button" onClick={() => tourStages.remove(index)}>
+          <Button type="button" onClick={() => fieldArray.remove(index)}>
             Remove
           </Button>
         </div>
       ))}
-      <Button type="button" onClick={() => tourStages.append({ stageId: "" })}>
+      <Button type="button" onClick={() => fieldArray.append({ stageId: "" })}>
         Add stage
       </Button>
       <Button type="submit" disabled={createTour.isPending}>

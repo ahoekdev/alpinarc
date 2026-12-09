@@ -26,7 +26,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // A hook's result stays whole (const lodges = useListLodges(), then lodges.data), so fields
+  // A hook's result stays whole (const listLodges = useListLodges(), then listLodges.data), so fields
   // like isPending can't be mistaken for another hook's and are never renamed.
   {
     files: ["**/*.{js,jsx,mjs,ts,tsx}"],
@@ -37,7 +37,7 @@ const eslintConfig = defineConfig([
           selector:
             "VariableDeclarator[id.type='ObjectPattern'] > CallExpression.init[callee.name=/^use[A-Z]/]",
           message:
-            "Keep a hook's result whole: const lodges = useListLodges(), then lodges.data.",
+            "Keep a hook's result whole: const listLodges = useListLodges(), then listLodges.data.",
         },
       ],
     },
