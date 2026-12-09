@@ -18,9 +18,7 @@ export function FavoriteButton({
       type="button"
       className={styles.button}
       aria-pressed={pressed}
-      aria-label={
-        pressed ? `Remove ${name} from favorites` : `Add ${name} to favorites`
-      }
+      aria-label={`Favorite ${name}`}
       onClick={onClick}
     >
       <Heart aria-hidden="true" fill={pressed ? "currentColor" : "none"} />

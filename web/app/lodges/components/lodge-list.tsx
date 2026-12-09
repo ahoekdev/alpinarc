@@ -95,7 +95,13 @@ function FavoriteLodgeButton({
       _variables: unknown,
       context?: { previous?: string[] },
     ) => queryClient.setQueryData(queryKey, context?.previous),
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+    // Refetch only after this lodge's last queued request, so the heart doesn't blink back.
+    onSettled: () => {
+      const pending = queryClient.isMutating({
+        predicate: (m) => m.options.scope?.id === id,
+      });
+      if (pending === 1) return queryClient.invalidateQueries({ queryKey });
+    },
   });
   const add = useAddFavoriteLodge({ mutation: mutation(true) });
   const remove = useRemoveFavoriteLodge({ mutation: mutation(false) });
