@@ -1,5 +1,5 @@
 import { Heart } from "lucide-react";
-import { Button } from "@/components/ui/button/button";
+import { IconButton } from "@/components/ui/button/button";
 
 type FavoriteButtonProps = {
   name: string;
@@ -14,13 +14,12 @@ export function FavoriteButton({
   onClick,
 }: FavoriteButtonProps) {
   return (
-    <Button
-      variant="icon"
+    <IconButton
+      label={`Favorite ${name}`}
       aria-pressed={pressed}
-      aria-label={`Favorite ${name}`}
       onClick={onClick}
     >
       <Heart aria-hidden="true" fill={pressed ? "currentColor" : "none"} />
-    </Button>
+    </IconButton>
   );
 }

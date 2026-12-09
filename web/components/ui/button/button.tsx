@@ -3,18 +3,28 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import styles from "./button.module.css";
 
-type Variant = "primary" | "text" | "icon";
+type Variant = "primary" | "link";
 
 type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
-  /**
-   * `text` looks like a link, e.g. "Log out" in the header. `icon` shows only its
-   * icon child, so give it an `aria-label`.
-   */
+  /** `link` looks like a link, e.g. "Log out" in the header. */
   variant?: Variant;
 };
 
 export function Button({ variant = "primary", ...props }: ButtonProps) {
   return <BaseButton className={styles[variant]} {...props} />;
+}
+
+type IconButtonProps = Omit<
+  ComponentProps<typeof BaseButton>,
+  "className" | "aria-label"
+> & {
+  /** The accessible name: an icon has no text for screen readers to read. */
+  label: string;
+};
+
+/** A button that shows only an icon, e.g. the favorite heart. */
+export function IconButton({ label, ...props }: IconButtonProps) {
+  return <BaseButton className={styles.icon} aria-label={label} {...props} />;
 }
 
 type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className">;

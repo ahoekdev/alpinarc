@@ -21,7 +21,7 @@ export function AuthNav() {
       {user ? (
         <>
           <Link href="/account">Account</Link>
-          <LogoutButton variant="text" />
+          <LogoutButton variant="link" />
         </>
       ) : (
         <>
