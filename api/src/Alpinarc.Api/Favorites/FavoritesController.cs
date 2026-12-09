@@ -1,6 +1,7 @@
-using System.Security.Claims;
+using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -15,9 +16,9 @@ namespace Alpinarc.Api.Favorites;
 [Authorize]
 [Route("favorites")]
 [Produces("application/json")]
-public class FavoritesController(AlpinarcDbContext db) : ControllerBase
+public class FavoritesController(AlpinarcDbContext db, UserManager<User> userManager) : ControllerBase
 {
-    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private Guid UserId => Guid.Parse(userManager.GetUserId(User)!);
 
     /// <summary>The IDs of the signed-in user's favorite lodges.</summary>
     [HttpGet("lodges")]

@@ -23,43 +23,43 @@ import { useSession } from "@/lib/auth/session";
 const entityName = "lodges";
 
 export function LodgeList() {
-  const lodges = useListLodges();
+  const listLodges = useListLodges();
   const session = useSession();
   // Only signed in and with lodges to show; the list works without the IDs:
   // hearts show once they have loaded.
-  const favoriteIds = useListFavoriteLodges({
+  const listFavoriteLodges = useListFavoriteLodges({
     query: {
-      enabled: !!session.data && !!lodges.data?.length,
+      enabled: !!session.data && !!listLodges.data?.length,
       select: (ids) => new Set(ids),
     },
   });
 
-  if (lodges.isError) {
+  if (listLodges.isError) {
     return <ErrorState entityName={entityName} />;
   }
 
-  if (lodges.isPending) {
+  if (listLodges.isPending) {
     return <LoadingState entityName={entityName} />;
   }
 
-  if (lodges.data.length === 0) {
+  if (listLodges.data.length === 0) {
     return <EmptyState entityName={entityName} />;
   }
 
   return (
     <List>
-      {lodges.data.map((lodge) => (
+      {listLodges.data.map((lodge) => (
         <ListItem key={lodge.id}>
           <ListItemContent>{lodge.name}</ListItemContent>
           <ListItemMeta>
             <time dateTime={lodge.createdAt}>
               {new Date(lodge.createdAt).toLocaleDateString()}
             </time>
-            {favoriteIds.data && (
+            {listFavoriteLodges.data && (
               <FavoriteLodgeButton
                 id={lodge.id}
                 name={lodge.name}
-                pressed={favoriteIds.data.has(lodge.id)}
+                pressed={listFavoriteLodges.data.has(lodge.id)}
               />
             )}
           </ListItemMeta>
@@ -98,14 +98,18 @@ function FavoriteLodgeButton({
       queryClient.setQueryData(queryKey, previous),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
-  const add = useAddFavoriteLodge({ mutation: mutation(true) });
-  const remove = useRemoveFavoriteLodge({ mutation: mutation(false) });
+  const addFavoriteLodge = useAddFavoriteLodge({ mutation: mutation(true) });
+  const removeFavoriteLodge = useRemoveFavoriteLodge({
+    mutation: mutation(false),
+  });
 
   return (
     <FavoriteButton
       name={name}
       pressed={pressed}
-      onClick={() => (pressed ? remove : add).mutate({ id })}
+      onClick={() =>
+        (pressed ? removeFavoriteLodge : addFavoriteLodge).mutate({ id })
+      }
     />
   );
 }
