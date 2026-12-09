@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { ResendConfirmation } from "@/components/resend-confirmation/resend-confirmation";
 import { Button } from "@/components/ui/button/button";
@@ -17,14 +18,15 @@ import {
   loginBodyPasswordMax,
 } from "@/lib/api/__generated__/index.zod";
 import { errorStatus } from "@/lib/api/problem-details";
+import { safeReturnTo } from "@/lib/auth/paths";
 import { refreshSession } from "@/lib/auth/session";
-import { useRedirectWhenSignedIn } from "@/lib/auth/use-redirect-when-signed-in";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function LoginForm() {
   const queryClient = useQueryClient();
-  // Once the session shows the user, this sends them on to returnTo.
-  useRedirectWhenSignedIn();
+  const router = useRouter();
+  // A signed-in user never sees this page: proxy.ts sends them on.
+  const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
 
   const {
     register,
@@ -45,6 +47,7 @@ export function LoginForm() {
         // so don't leave the password in it.
         reset();
         await refreshSession(queryClient);
+        router.replace(returnTo);
       },
     },
   });

@@ -15,11 +15,9 @@ import {
   registerBodyPasswordMax,
   registerBodyPasswordMin,
 } from "@/lib/api/__generated__/index.zod";
-import { useRedirectWhenSignedIn } from "@/lib/auth/use-redirect-when-signed-in";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function RegisterForm() {
-  useRedirectWhenSignedIn();
   const registerAccount = useRegister();
   const {
     register,

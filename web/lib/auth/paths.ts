@@ -8,12 +8,22 @@ export const adminPaths = ["/lodges/add", "/stages/add", "/tours/add"] as const;
  */
 export const protectedPaths = ["/account", ...adminPaths] as const;
 
+/**
+ * The pages for signed-out users. `proxy.ts` sends a signed-in user on to
+ * `returnTo` from them.
+ */
+export const signedOutPaths = ["/login", "/register"] as const;
+
 export function isProtectedPath(pathname: string): boolean {
   return (protectedPaths as readonly string[]).includes(pathname);
 }
 
 export function isAdminPath(pathname: string): boolean {
   return (adminPaths as readonly string[]).includes(pathname);
+}
+
+export function isSignedOutPath(pathname: string): boolean {
+  return (signedOutPaths as readonly string[]).includes(pathname);
 }
 
 /** A stand-in origin: `returnTo` is resolved against it to see where it leads. */

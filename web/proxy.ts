@@ -1,23 +1,37 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
 import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
-import { isAdminPath, loginUrl } from "@/lib/auth/paths";
+import {
+  isAdminPath,
+  isSignedOutPath,
+  loginUrl,
+  safeReturnTo,
+} from "@/lib/auth/paths";
 
 /**
- * An optimistic check for the protected pages, on the server, before they
- * render. It asks the API who the session cookie belongs to:
+ * An optimistic check, on the server, before a page renders. It asks the API
+ * who the session cookie belongs to:
  *
- * - signed out: to the login page, which brings you back afterwards
+ * - signed in, on `/login` or `/register`: on to `returnTo`, or to `/`
+ * - signed out, on a protected page: to the login page, which brings you back
+ *   afterwards
  * - signed in, but not an admin, on an `/add` page: a 404, so the admin pages
  *   aren't revealed
  *
  * The API's `[Authorize]` stays the real protection. Keep `matcher` in step
- * with `protectedPaths` in `lib/auth/paths.ts`.
+ * with `protectedPaths` and `signedOutPaths` in `lib/auth/paths.ts`.
  */
 export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
   const user = await currentUser(request);
 
+  if (isSignedOutPath(pathname)) {
+    if (user) {
+      const returnTo = safeReturnTo(searchParams.get("returnTo"));
+      return NextResponse.redirect(new URL(returnTo, request.url));
+    }
+    return NextResponse.next();
+  }
   if (user === null) {
     return NextResponse.redirect(
       new URL(loginUrl(pathname + search), request.url),
@@ -33,7 +47,14 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account", "/lodges/add", "/stages/add", "/tours/add"],
+  matcher: [
+    "/account",
+    "/lodges/add",
+    "/stages/add",
+    "/tours/add",
+    "/login",
+    "/register",
+  ],
 };
 
 /**
