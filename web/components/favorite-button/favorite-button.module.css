@@ -1,8 +1,0 @@
-.button {
-  display: inline-flex;
-  padding: var(--space-1);
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}

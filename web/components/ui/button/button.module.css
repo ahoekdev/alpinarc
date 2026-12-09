@@ -18,8 +18,18 @@
   cursor: pointer;
 }
 
+.icon {
+  display: inline-flex;
+  padding: var(--space-1);
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 .primary[data-disabled],
-.text[data-disabled] {
+.text[data-disabled],
+.icon[data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;
 }
