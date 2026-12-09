@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Alpinarc.Api.Accounts;
 using Alpinarc.Api.Data;
 using Alpinarc.Api.Setup;
@@ -84,5 +85,41 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
         }
 
         return CreatedAtAction(nameof(Get), new { id = lodge.Id }, LodgeResponse.From(lodge));
+    }
+
+    // PUT and DELETE take no body: a browser can't send a cross-site one without a CORS preflight.
+    [Authorize]
+    [HttpPut("{id:guid}/favorite")]
+    [EndpointName("AddFavoriteLodge")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddFavorite(Guid id, CancellationToken cancellationToken)
+    {
+        if (!await db.Lodges.AnyAsync(l => l.Id == id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        // ON CONFLICT DO NOTHING keeps this idempotent when two requests race.
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO lodge_favorites (user_id, lodge_id) VALUES ({userId}, {id}) ON CONFLICT DO NOTHING",
+            cancellationToken);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpDelete("{id:guid}/favorite")]
+    [EndpointName("RemoveFavoriteLodge")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RemoveFavorite(Guid id, CancellationToken cancellationToken)
+    {
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        await db.LodgeFavorites
+            .Where(f => f.UserId == userId && f.LodgeId == id)
+            .ExecuteDeleteAsync(cancellationToken);
+        return NoContent();
     }
 }

@@ -136,6 +136,31 @@ namespace Alpinarc.Api.Data.Migrations
                     b.ToTable("lodges", (string)null);
                 });
 
+            modelBuilder.Entity("Alpinarc.Api.Lodges.LodgeFavorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("LodgeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lodge_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("UserId", "LodgeId")
+                        .HasName("pk_lodge_favorites");
+
+                    b.HasIndex("LodgeId")
+                        .HasDatabaseName("ix_lodge_favorites_lodge_id");
+
+                    b.ToTable("lodge_favorites", (string)null);
+                });
+
             modelBuilder.Entity("Alpinarc.Api.Stages.Stage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -356,6 +381,23 @@ namespace Alpinarc.Api.Data.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Alpinarc.Api.Lodges.LodgeFavorite", b =>
+                {
+                    b.HasOne("Alpinarc.Api.Lodges.Lodge", null)
+                        .WithMany()
+                        .HasForeignKey("LodgeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lodge_favorites_lodges_lodge_id");
+
+                    b.HasOne("Alpinarc.Api.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lodge_favorites_users_user_id");
                 });
 
             modelBuilder.Entity("Alpinarc.Api.Stages.Stage", b =>

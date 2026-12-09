@@ -25,6 +25,8 @@ public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> option
 
     public DbSet<Lodge> Lodges => Set<Lodge>();
 
+    public DbSet<LodgeFavorite> LodgeFavorites => Set<LodgeFavorite>();
+
     public DbSet<Stage> Stages => Set<Stage>();
 
     public DbSet<Tour> Tours => Set<Tour>();

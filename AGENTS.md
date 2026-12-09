@@ -12,7 +12,7 @@
 
 ## API endpoints
 
-- Never change state in a GET endpoint. The session cookie is `SameSite=Lax`, which browsers still send on cross-site GET navigations, so the CSRF protection relies on every state change being a POST, PUT, PATCH or DELETE that only accepts JSON.
+- Never change state in a GET endpoint. The session cookie is `SameSite=Lax`, which browsers still send on cross-site GET navigations, so the CSRF protection relies on every state change being a POST, PUT, PATCH or DELETE that only accepts JSON. A PUT or DELETE without a body is fine too, because browsers can't send a cross-site PUT or DELETE without a CORS preflight.
 
 ## Running the apps
 
