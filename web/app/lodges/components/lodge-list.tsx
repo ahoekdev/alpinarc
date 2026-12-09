@@ -23,39 +23,39 @@ import { useSession } from "@/lib/auth/session";
 const entityName = "lodges";
 
 export function LodgeList() {
-  const { data: lodges, isPending, isError } = useListLodges();
-  const { data: user } = useSession();
+  const lodges = useListLodges();
+  const session = useSession();
   // The list works without the IDs: hearts show once they have loaded.
-  const { data: favoriteIds } = useListFavoriteLodges({
-    query: { enabled: !!user },
+  const favoriteIds = useListFavoriteLodges({
+    query: { enabled: !!session.data },
   });
 
-  if (isError) {
+  if (lodges.isError) {
     return <ErrorState entityName={entityName} />;
   }
 
-  if (isPending) {
+  if (lodges.isPending) {
     return <LoadingState entityName={entityName} />;
   }
 
-  if (lodges.length === 0) {
+  if (lodges.data.length === 0) {
     return <EmptyState entityName={entityName} />;
   }
 
   return (
     <List>
-      {lodges.map((lodge) => (
+      {lodges.data.map((lodge) => (
         <ListItem key={lodge.id}>
           <ListItemContent>{lodge.name}</ListItemContent>
           <ListItemMeta>
             <time dateTime={lodge.createdAt}>
               {new Date(lodge.createdAt).toLocaleDateString()}
             </time>
-            {favoriteIds && (
+            {favoriteIds.data && (
               <FavoriteLodgeButton
                 id={lodge.id}
                 name={lodge.name}
-                pressed={favoriteIds.includes(lodge.id)}
+                pressed={favoriteIds.data.includes(lodge.id)}
               />
             )}
           </ListItemMeta>
