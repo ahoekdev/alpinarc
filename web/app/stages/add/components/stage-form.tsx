@@ -54,12 +54,7 @@ export function StageForm() {
     },
   });
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(CreateStageBody),
     defaultValues: { fromLodgeId: "", toLodgeId: "" },
   });
@@ -72,7 +67,7 @@ export function StageForm() {
         onError: (error) =>
           applyServerErrors(
             error,
-            setError,
+            form.setError,
             fields,
             "There was a problem saving the stage.",
           ),
@@ -84,55 +79,72 @@ export function StageForm() {
   // becomes NaN, which the Zod schema rejects.
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={form.handleSubmit(onSubmit)}
       error={
-        lodges.isError ? "Could not load lodges." : errors.root?.server?.message
+        lodges.isError
+          ? "Could not load lodges."
+          : form.formState.errors.root?.server?.message
       }
     >
-      <Field label="From lodge" error={errors.fromLodgeId?.message}>
-        <Select required {...register("fromLodgeId")}>
+      <Field
+        label="From lodge"
+        error={form.formState.errors.fromLodgeId?.message}
+      >
+        <Select required {...form.register("fromLodgeId")}>
           <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
         </Select>
       </Field>
-      <Field label="To lodge" error={errors.toLodgeId?.message}>
-        <Select required {...register("toLodgeId")}>
+      <Field label="To lodge" error={form.formState.errors.toLodgeId?.message}>
+        <Select required {...form.register("toLodgeId")}>
           <LodgeOptions lodges={lodges.data} isPending={lodges.isPending} />
         </Select>
       </Field>
-      <Field label="Distance (m)" error={errors.distanceMeters?.message}>
+      <Field
+        label="Distance (m)"
+        error={form.formState.errors.distanceMeters?.message}
+      >
         <Input
           type="number"
           min={1}
           max={createStageBodyDistanceMetersMax}
           required
-          {...register("distanceMeters", { valueAsNumber: true })}
+          {...form.register("distanceMeters", { valueAsNumber: true })}
         />
       </Field>
-      <Field label="Ascent (m)" error={errors.ascentMeters?.message}>
+      <Field
+        label="Ascent (m)"
+        error={form.formState.errors.ascentMeters?.message}
+      >
         <Input
           type="number"
           min={createStageBodyAscentMetersMin}
           max={createStageBodyAscentMetersMax}
           required
-          {...register("ascentMeters", { valueAsNumber: true })}
+          {...form.register("ascentMeters", { valueAsNumber: true })}
         />
       </Field>
-      <Field label="Descent (m)" error={errors.descentMeters?.message}>
+      <Field
+        label="Descent (m)"
+        error={form.formState.errors.descentMeters?.message}
+      >
         <Input
           type="number"
           min={createStageBodyDescentMetersMin}
           max={createStageBodyDescentMetersMax}
           required
-          {...register("descentMeters", { valueAsNumber: true })}
+          {...form.register("descentMeters", { valueAsNumber: true })}
         />
       </Field>
-      <Field label="Hiking time (min)" error={errors.durationMinutes?.message}>
+      <Field
+        label="Hiking time (min)"
+        error={form.formState.errors.durationMinutes?.message}
+      >
         <Input
           type="number"
           min={1}
           max={createStageBodyDurationMinutesMax}
           required
-          {...register("durationMinutes", { valueAsNumber: true })}
+          {...form.register("durationMinutes", { valueAsNumber: true })}
         />
       </Field>
       <Button type="submit" disabled={createStage.isPending}>

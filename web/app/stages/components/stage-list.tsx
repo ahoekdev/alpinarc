@@ -10,23 +10,23 @@ import { formatStage } from "@/lib/format";
 const entityName = "stages";
 
 export function StageList() {
-  const { data: stages, isPending, isError } = useListStages();
+  const stages = useListStages();
 
-  if (isError) {
+  if (stages.isError) {
     return <ErrorState entityName={entityName} />;
   }
 
-  if (isPending) {
+  if (stages.isPending) {
     return <LoadingState entityName={entityName} />;
   }
 
-  if (stages.length === 0) {
+  if (stages.data.length === 0) {
     return <EmptyState entityName={entityName} />;
   }
 
   return (
     <List>
-      {stages.map((stage) => (
+      {stages.data.map((stage) => (
         <ListItem key={stage.id}>
           <ListItemContent>{formatStage(stage)}</ListItemContent>
         </ListItem>

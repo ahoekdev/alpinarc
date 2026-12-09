@@ -32,12 +32,7 @@ export function LodgeForm() {
     },
   });
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(CreateLodgeBody),
     defaultValues: { name: "" },
   });
@@ -51,7 +46,7 @@ export function LodgeForm() {
         onError: (error) =>
           applyServerErrors(
             error,
-            setError,
+            form.setError,
             ["name"],
             "There was a problem saving the lodge.",
           ),
@@ -61,14 +56,14 @@ export function LodgeForm() {
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
-      error={errors.root?.server?.message}
+      onSubmit={form.handleSubmit(onSubmit)}
+      error={form.formState.errors.root?.server?.message}
     >
-      <Field label="Lodge name" error={errors.name?.message}>
+      <Field label="Lodge name" error={form.formState.errors.name?.message}>
         <Input
           maxLength={createLodgeBodyNameMax}
           required
-          {...register("name")}
+          {...form.register("name")}
         />
       </Field>
       <Button type="submit" disabled={createLodge.isPending}>

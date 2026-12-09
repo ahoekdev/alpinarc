@@ -24,12 +24,7 @@ type ResetPasswordFormValues = z.infer<typeof ResetPasswordFormValues>;
 export function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const resetPassword = useResetPassword();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(ResetPasswordFormValues),
     defaultValues: { newPassword: "" },
   });
@@ -59,7 +54,8 @@ export function ResetPasswordForm() {
       // An invalid or expired code is reported under "code", which isn't a
       // field here, so it shows as the form's error.
       {
-        onError: (error) => applyServerErrors(error, setError, ["newPassword"]),
+        onError: (error) =>
+          applyServerErrors(error, form.setError, ["newPassword"]),
       },
     );
   }
@@ -67,12 +63,12 @@ export function ResetPasswordForm() {
   return (
     <>
       <Form
-        onSubmit={handleSubmit(onSubmit)}
-        error={errors.root?.server?.message}
+        onSubmit={form.handleSubmit(onSubmit)}
+        error={form.formState.errors.root?.server?.message}
       >
         <Field
           label={`New password (at least ${resetPasswordBodyNewPasswordMin} characters)`}
-          error={errors.newPassword?.message}
+          error={form.formState.errors.newPassword?.message}
         >
           <Input
             type="password"
@@ -80,14 +76,14 @@ export function ResetPasswordForm() {
             minLength={resetPasswordBodyNewPasswordMin}
             maxLength={resetPasswordBodyNewPasswordMax}
             required
-            {...register("newPassword")}
+            {...form.register("newPassword")}
           />
         </Field>
         <Button type="submit" disabled={resetPassword.isPending}>
           Set new password
         </Button>
       </Form>
-      {errors.root?.server && (
+      {form.formState.errors.root?.server && (
         <p>
           <Link href="/forgot-password">Ask for a new reset link</Link>
         </p>

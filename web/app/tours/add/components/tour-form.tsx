@@ -51,18 +51,12 @@ export function TourForm() {
     },
   });
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(TourFormValues),
     defaultValues: { name: "", description: "", stages: [] },
   });
 
-  const tourStages = useFieldArray({ control, name: "stages" });
+  const tourStages = useFieldArray({ control: form.control, name: "stages" });
 
   /**
    * The form field for one of the API's error keys: the names match, except
@@ -89,7 +83,7 @@ export function TourForm() {
         onError: (error) =>
           applyServerErrors(
             error,
-            setError,
+            form.setError,
             fieldFor,
             "There was a problem saving the tour.",
           ),
@@ -99,31 +93,36 @@ export function TourForm() {
 
   return (
     <Form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={form.handleSubmit(onSubmit)}
       error={
-        stages.isError ? "Could not load stages." : errors.root?.server?.message
+        stages.isError
+          ? "Could not load stages."
+          : form.formState.errors.root?.server?.message
       }
     >
-      <Field label="Tour name" error={errors.name?.message}>
+      <Field label="Tour name" error={form.formState.errors.name?.message}>
         <Input
           maxLength={createTourBodyNameMax}
           required
-          {...register("name")}
+          {...form.register("name")}
         />
       </Field>
-      <Field label="Description" error={errors.description?.message}>
+      <Field
+        label="Description"
+        error={form.formState.errors.description?.message}
+      >
         <Input
           maxLength={createTourBodyDescriptionMax}
-          {...register("description")}
+          {...form.register("description")}
         />
       </Field>
       {tourStages.fields.map((field, index) => (
         <div key={field.id} className={styles.stage}>
           <Field
             label={`Stage ${index + 1}`}
-            error={errors.stages?.[index]?.stageId?.message}
+            error={form.formState.errors.stages?.[index]?.stageId?.message}
           >
-            <Select required {...register(`stages.${index}.stageId`)}>
+            <Select required {...form.register(`stages.${index}.stageId`)}>
               <option value="" disabled>
                 {stages.isPending ? "Loading stages…" : "Choose a stage"}
               </option>

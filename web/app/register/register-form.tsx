@@ -19,12 +19,7 @@ import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function RegisterForm() {
   const registerAccount = useRegister();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({
+  const form = useForm({
     resolver: zodResolver(RegisterBody),
     defaultValues: { email: "", password: "" },
   });
@@ -42,7 +37,7 @@ export function RegisterForm() {
       { data },
       {
         onError: (error) =>
-          applyServerErrors(error, setError, ["email", "password"]),
+          applyServerErrors(error, form.setError, ["email", "password"]),
       },
     );
   }
@@ -50,21 +45,21 @@ export function RegisterForm() {
   return (
     <>
       <Form
-        onSubmit={handleSubmit(onSubmit)}
-        error={errors.root?.server?.message}
+        onSubmit={form.handleSubmit(onSubmit)}
+        error={form.formState.errors.root?.server?.message}
       >
-        <Field label="Email" error={errors.email?.message}>
+        <Field label="Email" error={form.formState.errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
             maxLength={registerBodyEmailMax}
             required
-            {...register("email")}
+            {...form.register("email")}
           />
         </Field>
         <Field
           label={`Password (at least ${registerBodyPasswordMin} characters)`}
-          error={errors.password?.message}
+          error={form.formState.errors.password?.message}
         >
           <Input
             type="password"
@@ -72,7 +67,7 @@ export function RegisterForm() {
             minLength={registerBodyPasswordMin}
             maxLength={registerBodyPasswordMax}
             required
-            {...register("password")}
+            {...form.register("password")}
           />
         </Field>
         <Button type="submit" disabled={registerAccount.isPending}>

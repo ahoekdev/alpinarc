@@ -26,6 +26,22 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // A hook's result stays whole (const lodges = useListLodges(), then lodges.data), so fields
+  // like isPending can't be mistaken for another hook's and are never renamed.
+  {
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "VariableDeclarator[id.type='ObjectPattern'] > CallExpression.init[callee.name=/^use[A-Z]/]",
+          message:
+            "Keep a hook's result whole: const lodges = useListLodges(), then lodges.data.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
