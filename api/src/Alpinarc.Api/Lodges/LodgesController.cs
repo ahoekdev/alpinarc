@@ -101,20 +101,33 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
             return NotFound();
         }
 
-        // ON CONFLICT DO NOTHING keeps this idempotent when two requests race.
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        db.LodgeFavorites.Add(new LodgeFavorite
+        {
+            UserId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+            LodgeId = id,
+        });
+
         try
         {
-            await db.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO lodge_favorites (user_id, lodge_id) VALUES ({userId}, {id}) ON CONFLICT DO NOTHING",
-                cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        // Already a favorite, also when two requests race: PUT is idempotent.
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+        })
+        {
         }
         // The account was deleted, but this session's cookie lives until Identity rechecks it.
-        catch (PostgresException exception) when (exception is
-        { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "fk_lodge_favorites_users_user_id" })
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.ForeignKeyViolation,
+            ConstraintName: "fk_lodge_favorites_users_user_id",
+        })
         {
             return Unauthorized();
         }
+
         return NoContent();
     }
 
