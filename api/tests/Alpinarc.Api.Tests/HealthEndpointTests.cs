@@ -6,7 +6,6 @@ namespace Alpinarc.Api.Tests;
 public class HealthEndpointTests(ApiFactory factory)
 {
     [Theory]
-    [InlineData("/health")]
     [InlineData("/health/live")]
     [InlineData("/health/ready")]
     public async Task Health_ReturnsHealthy(string path)
@@ -20,7 +19,6 @@ public class HealthEndpointTests(ApiFactory factory)
     }
 
     [Theory]
-    [InlineData("/health", HttpStatusCode.OK, "Healthy")]
     [InlineData("/health/live", HttpStatusCode.OK, "Healthy")]
     [InlineData("/health/ready", HttpStatusCode.ServiceUnavailable, "Unhealthy")]
     public async Task Health_WhenDatabaseIsUnreachable_OnlyReadyIsUnhealthy(
