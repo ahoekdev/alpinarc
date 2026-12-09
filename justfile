@@ -39,6 +39,13 @@ api:
 web:
     npm --prefix web run dev
 
+# Install the web app's npm packages and generate its API client from the committed OpenAPI
+# document, e.g. after pulling changes or in a fresh checkout
+[working-directory('web')]
+web-install:
+    npm install
+    npm run generate:api
+
 # Regenerate the typed API client from the API's OpenAPI document
 generate-api:
     dotnet build api/Alpinarc.slnx
