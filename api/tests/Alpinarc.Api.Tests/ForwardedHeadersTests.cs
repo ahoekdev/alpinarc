@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Builder;
@@ -120,6 +121,7 @@ public class ForwardedHeadersTests(ApiFactory factory)
                 .AddTransient<IStartupFilter, ClientIpProbe>()));
 
     /// <summary>Answers <see cref="Path"/> after the app's pipeline with the RemoteIpAddress the app ended up with.</summary>
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Created by DI.")]
     private sealed class ClientIpProbe : IStartupFilter
     {
         public const string Path = "/test/client-ip";

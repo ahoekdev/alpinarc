@@ -40,8 +40,8 @@ public class LodgesEndpointTests(ApiFactory factory)
     {
         using var client = await factory.AdminClient();
 
-        var response = await client.PostAsync(
-            "/lodges", new StringContent(json, Encoding.UTF8, "application/json"), TestRun.Token);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var response = await client.PostAsync("/lodges", content, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestRun.Token);
@@ -54,8 +54,8 @@ public class LodgesEndpointTests(ApiFactory factory)
     {
         using var client = await factory.AdminClient();
 
-        var response = await client.PostAsync(
-            "/lodges", new StringContent("{ }", Encoding.UTF8, "application/json"), TestRun.Token);
+        using var content = new StringContent("{ }", Encoding.UTF8, "application/json");
+        var response = await client.PostAsync("/lodges", content, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -134,7 +134,8 @@ public class LodgesEndpointTests(ApiFactory factory)
     {
         using var client = await factory.AdminClient();
         var suffix = Guid.NewGuid().ToString("N");
-        await client.PostAsJsonAsync("/lodges", new { name = $"Refuge du Gouter {suffix}" }, TestRun.Token);
+        (await client.PostAsJsonAsync("/lodges", new { name = $"Refuge du Gouter {suffix}" }, TestRun.Token))
+            .EnsureSuccessStatusCode();
 
         var response = await client.PostAsJsonAsync(
             "/lodges", new { name = $"Refuge du Goûter {suffix}" }, TestRun.Token);

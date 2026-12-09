@@ -40,12 +40,7 @@ public sealed class ToursController(AlpinarcDbContext db) : ControllerBase
             .Include(t => t.Stages).ThenInclude(ts => ts.Stage).ThenInclude(s => s.ToLodge)
             .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
 
-        if (tour is null)
-        {
-            return NotFound();
-        }
-
-        return TourResponse.From(tour);
+        return tour is null ? NotFound() : TourResponse.From(tour);
     }
 
     [Authorize(Roles = Roles.Admin)]

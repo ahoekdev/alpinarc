@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Json;
 using Alpinarc.Api.Accounts;
@@ -362,6 +363,7 @@ public class AccountEndpointTests(ApiFactory factory)
         Assert.Equal(["This link is invalid or has expired."], (await AssertValidationProblem(response))["code"]);
     }
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Created by DI.")]
     private sealed class ThrowingEmailSender : IEmailSender
     {
         public Task SendEmailConfirmationAsync(string email, string confirmationLink, CancellationToken cancellationToken) =>

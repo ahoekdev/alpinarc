@@ -130,23 +130,17 @@ public sealed partial class AccountController(
         // Identity checks a confirmed email and lockout before the password.
         var result = await signInManager.PasswordSignInAsync(
             user, request.Password, isPersistent: true, lockoutOnFailure: true);
-        if (result.Succeeded)
+        return result switch
         {
-            return NoContent();
-        }
-        if (result.IsLockedOut)
-        {
-            return Problem(
+            { Succeeded: true } => NoContent(),
+            { IsLockedOut: true } => Problem(
                 statusCode: StatusCodes.Status423Locked,
-                title: "Too many failed attempts. Try again in a few minutes.");
-        }
-        if (result.IsNotAllowed)
-        {
-            return Problem(
+                title: "Too many failed attempts. Try again in a few minutes."),
+            { IsNotAllowed: true } => Problem(
                 statusCode: StatusCodes.Status403Forbidden,
-                title: "Confirm your email address before signing in.");
-        }
-        return InvalidLoginProblem();
+                title: "Confirm your email address before signing in."),
+            _ => InvalidLoginProblem(),
+        };
     }
 
     // A cross-site forced sign-out is accepted: it is only a nuisance.
@@ -168,11 +162,9 @@ public sealed partial class AccountController(
     {
         // The cookie can outlive the account (deleted from another session).
         var user = await userManager.GetUserAsync(User);
-        if (user is null)
-        {
-            return Unauthorized();
-        }
-        return new CurrentUserResponse(user.Email!, User.IsInRole(Roles.Admin));
+        return user is null
+            ? Unauthorized()
+            : new CurrentUserResponse(user.Email!, User.IsInRole(Roles.Admin));
     }
 
     /// <summary>Sends a password-reset email, but only for a confirmed account. Always 204.</summary>

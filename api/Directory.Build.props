@@ -5,9 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- The recommended set of .NET code-quality analyzers, plus the code-style rules in
-         .editorconfig, checked on every build (and so in CI), not only in the IDE. -->
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Every .NET code-quality and code-style analyzer is on; the few that don't fit are
+         switched off in .editorconfig with a reason. Checked on every build (and so in CI),
+         not only in the IDE. -->
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <AnalysisModeStyle>All</AnalysisModeStyle>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Needed for the unnecessary-usings rule (IDE0005) to run in the build. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

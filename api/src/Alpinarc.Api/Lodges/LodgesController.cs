@@ -41,12 +41,7 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
             .Select(LodgeResponse.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (lodge is null)
-        {
-            return NotFound();
-        }
-
-        return lodge;
+        return lodge is null ? NotFound() : lodge;
     }
 
     [Authorize(Roles = Roles.Admin)]

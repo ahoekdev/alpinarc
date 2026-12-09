@@ -19,6 +19,8 @@ dotnet_style_predefined_type_for_member_access = true:warning
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 csharp_style_prefer_primary_constructors = true:warning
 dotnet_style_prefer_collection_expression = when_types_loosely_match:warning
+csharp_style_expression_bodied_methods = when_on_single_line:warning
+csharp_style_expression_bodied_local_functions = when_on_single_line:warning
 
 # Unnecessary usings (needs GenerateDocumentationFile, set in Directory.Build.props)
 dotnet_diagnostic.IDE0005.severity = warning
@@ -27,6 +29,23 @@ dotnet_diagnostic.CS1591.severity = none
 # Names differing only by case: misfires on C# 14 extension blocks, whose generated
 # grouping types differ only by case
 dotnet_diagnostic.CA1708.severity = none
+# Rules that don't fit this app
+# Flags every services.AddX() and Assert call whose return value is ignored
+dotnet_diagnostic.IDE0058.severity = none
+# ASP.NET Core has no synchronization context
+dotnet_diagnostic.CA2007.severity = none
+# Controllers, WebApplicationFactory<Program> and xUnit classes must be public
+dotnet_diagnostic.CA1515.severity = none
+# Nullable reference types already cover it
+dotnet_diagnostic.CA1062.severity = none
+# Flags every client.GetAsync("/lodges") in the tests
+dotnet_diagnostic.CA2234.severity = none
+# Misfires on C# 14 extension blocks, like CA1708
+dotnet_diagnostic.CA1034.severity = none
+# Tour.Stages is an EF navigation, where List<T> is the norm
+dotnet_diagnostic.CA1002.severity = none
+# WebOptions.BaseUrl is bound from config and validated as a URL
+dotnet_diagnostic.CA1056.severity = none
 
 # Constants are PascalCase (this more specific rule wins over the one for private fields)
 dotnet_naming_rule.constants_pascal_case.symbols = constants

@@ -174,8 +174,8 @@ public class StagesEndpointTests(ApiFactory factory)
             { "fromLodgeId": "{{from.Id}}", "toLodgeId": "{{to.Id}}", "distanceMeters": 8200, "ascentMeters": 650, "descentMeters": 1320 }
             """;
 
-        var response = await client.PostAsync(
-            "/stages", new StringContent(json, Encoding.UTF8, "application/json"), TestRun.Token);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var response = await client.PostAsync("/stages", content, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -190,8 +190,8 @@ public class StagesEndpointTests(ApiFactory factory)
             { "fromLodgeId": "{{from.Id}}", "toLodgeId": "{{to.Id}}", "distanceMeters": "8200", "ascentMeters": 650, "descentMeters": 1320, "durationMinutes": 210 }
             """;
 
-        var response = await client.PostAsync(
-            "/stages", new StringContent(json, Encoding.UTF8, "application/json"), TestRun.Token);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var response = await client.PostAsync("/stages", content, TestRun.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

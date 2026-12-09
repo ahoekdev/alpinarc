@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Text.Json;
@@ -25,7 +26,7 @@ public class EmailTests
     [Fact]
     public async Task ResendEmailSender_PostsTheEmailWithTheApiKey()
     {
-        var handler = new StubHandler(HttpStatusCode.OK, "{}");
+        using var handler = new StubHandler(HttpStatusCode.OK, "{}");
         var sender = CreateResendSender(handler);
 
         await sender.SendPasswordResetAsync("a@alpinarc.test", "https://web.alpinarc.test/x", TestRun.Token);
@@ -44,7 +45,8 @@ public class EmailTests
     [Fact]
     public async Task ResendEmailSender_WhenResendRefuses_ThrowsWithTheStatusAndBody()
     {
-        var sender = CreateResendSender(new StubHandler(HttpStatusCode.Forbidden, "domain not verified"));
+        using var handler = new StubHandler(HttpStatusCode.Forbidden, "domain not verified");
+        var sender = CreateResendSender(handler);
 
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
             sender.SendEmailConfirmationAsync("a@alpinarc.test", "https://web.alpinarc.test/x", TestRun.Token));
@@ -127,6 +129,8 @@ public class EmailTests
         return results;
     }
 
+    // The sender owns the HttpClient; the handler is disposed by each test.
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The sender takes the client.")]
     private static ResendEmailSender CreateResendSender(StubHandler handler) => new(
         new HttpClient(handler) { BaseAddress = ResendEmailSender.BaseAddress },
         Options.Create(new EmailOptions

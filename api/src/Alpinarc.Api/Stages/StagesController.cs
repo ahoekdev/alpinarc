@@ -38,12 +38,7 @@ public sealed class StagesController(AlpinarcDbContext db) : ControllerBase
             .Select(StageResponse.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (stage is null)
-        {
-            return NotFound();
-        }
-
-        return stage;
+        return stage is null ? NotFound() : stage;
     }
 
     [Authorize(Roles = Roles.Admin)]
