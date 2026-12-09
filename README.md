@@ -116,7 +116,7 @@ The repo has no Railway config file, so the settings below are the record of how
 | `api` | `Web__BaseUrl` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` |
 | `api` | `Auth__AdminEmails__0` | the first admin's address (more as `__1`, `__2`, ...) |
 | `api` | `Email__Provider` | `Resend` |
-| `api` | `Email__From` | the sender, such as `Alpinarc <noreply@example.com>` |
+| `api` | `Email__From` | the sender, an address on `alpine-arc.eu`, such as `Alpinarc <noreply@alpine-arc.eu>` |
 | `api` | `Email__Resend__ApiKey` | the Resend API key (secret) |
 | `web` | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080` |
 | `web` | `PORT` | `3000` |
@@ -125,8 +125,8 @@ The repo has no Railway config file, so the settings below are the record of how
 - `ConnectionStrings__Alpinarc` uses Npgsql's key-value format, because Npgsql doesn't accept the `postgresql://` URL in `DATABASE_URL`. `Gss Encryption Mode=Disable` stops Npgsql from trying Kerberos encryption, which the API image has no library for (it logs a harmless `libgssapi_krb5.so.2` error otherwise).
 - `API_URL` is fixed into the build, because Next writes rewrite destinations into it. After changing it, `web` needs a new build (redeploy), not a restart. It's server-only: the browser never sees it, and the build doesn't call it (the private network isn't available during builds).
 - `Web__BaseUrl` is where the links in emails point. The API checks `Web__*`, `Auth__*` and `Email__*` at startup, so a deploy with a missing or invalid value fails instead of going live.
-- Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month. Until there's a verified domain, Resend only delivers to the address of the Resend account, and `Email__From` has to be `onboarding@resend.dev`; so that address is also the first admin.
-- **Before launching public sign-up**, verify a domain in Resend (with its SPF and DKIM DNS records) and send from it. Check then whether Resend can keep the domain's data in an EU region.
+- Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month.
+- `alpine-arc.eu` is a verified domain in Resend: its SPF and DKIM records are in the domain's DNS, on the `send` and `resend._domainkey` subdomains. `Email__From` has to be an address on it; Resend refuses any other sender. If the DNS records are removed or changed, Resend stops sending.
 - Both images listen on `PORT`. It's set explicitly to match each domain's target port, rather than relying on Railway's port detection.
 
 ### Migrations
