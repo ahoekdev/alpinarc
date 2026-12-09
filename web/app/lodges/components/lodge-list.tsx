@@ -28,7 +28,10 @@ export function LodgeList() {
   // Only signed in and with lodges to show; the list works without the IDs:
   // hearts show once they have loaded.
   const favoriteIds = useListFavoriteLodges({
-    query: { enabled: !!session.data && !!lodges.data?.length },
+    query: {
+      enabled: !!session.data && !!lodges.data?.length,
+      select: (ids) => new Set(ids),
+    },
   });
 
   if (lodges.isError) {
@@ -56,7 +59,7 @@ export function LodgeList() {
               <FavoriteLodgeButton
                 id={lodge.id}
                 name={lodge.name}
-                pressed={favoriteIds.data.includes(lodge.id)}
+                pressed={favoriteIds.data.has(lodge.id)}
               />
             )}
           </ListItemMeta>
