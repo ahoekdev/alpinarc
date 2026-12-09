@@ -9,6 +9,8 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
 
     public const int DescriptionMaxLength = 2000;
 
+    public const int MaxStages = 50;
+
     public void Configure(EntityTypeBuilder<Tour> builder)
     {
         builder.Property(t => t.Id).HasDefaultValueSql("uuidv7()");

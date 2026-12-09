@@ -631,6 +631,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1078,6 +1088,7 @@
             ]
           },
           "stageIds": {
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "string",

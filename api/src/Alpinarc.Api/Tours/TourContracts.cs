@@ -23,6 +23,7 @@ public sealed class CreateTourRequest
     /// once. Clients never send positions.
     /// </summary>
     [Required]
+    [MaxLength(TourConfiguration.MaxStages)]
     public required IReadOnlyList<Guid> StageIds { get; init; }
 }
 

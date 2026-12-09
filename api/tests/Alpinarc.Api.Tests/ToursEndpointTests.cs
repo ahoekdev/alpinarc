@@ -124,6 +124,20 @@ public class ToursEndpointTests(ApiFactory factory)
     }
 
     [Theory]
+    [InlineData(50, HttpStatusCode.Created)]
+    [InlineData(51, HttpStatusCode.BadRequest)]
+    public async Task Create_StageIdsCountBoundary(int count, HttpStatusCode expected)
+    {
+        using var client = await factory.AdminClient();
+        var stage = await TestData.CreateStage(client, 8200, 650, 1320, 210);
+
+        var response = await client.PostAsJsonAsync(
+            "/tours", new { name = TestNames.Unique("Tour"), stageIds = Enumerable.Repeat(stage.Id, count) }, TestRun.Token);
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]

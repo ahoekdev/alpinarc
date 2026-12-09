@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace Alpinarc.Api.Accounts;
 
@@ -15,8 +17,10 @@ namespace Alpinarc.Api.Accounts;
 /// SignInManager. Every endpoint takes and returns JSON, and none of them is a GET that changes
 /// state: together with the SameSite=Lax cookie, that is the CSRF protection.
 ///
-/// Account enumeration: register says when an address is taken, but login answers the same for a
-/// wrong address and a wrong password, and resend confirmation and forgot password always answer 204.
+/// Account enumeration is only partly closed: login answers the same for an unknown address and a
+/// wrong password, and resend confirmation and forgot password always answer 204. But register says
+/// "already registered", an unconfirmed or locked account answers 403 or 423 without needing the
+/// password, and emails are sent inline, so response times can differ.
 /// </summary>
 [ApiController]
 [Route("account")]
@@ -41,7 +45,20 @@ public sealed partial class AccountController(
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
         var user = new User { UserName = request.Email, Email = request.Email };
-        var result = await userManager.CreateAsync(user, request.Password);
+        IdentityResult result;
+        try
+        {
+            result = await userManager.CreateAsync(user, request.Password);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+        })
+        {
+            // Two registrations for one address raced past Identity's duplicate check.
+            ModelState.AddModelError("email", AlreadyRegistered);
+            return ValidationProblem();
+        }
         if (!result.Succeeded)
         {
             AddErrors(result, passwordKey: "password");
@@ -54,9 +71,11 @@ public sealed partial class AccountController(
 
     [HttpPost("confirm-email")]
     [EndpointName("ConfirmEmail")]
+    [EnableRateLimiting(RateLimitPolicies.AccountEmails)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
     {
         var user = await userManager.FindByIdAsync(request.UserId.ToString());
@@ -131,6 +150,7 @@ public sealed partial class AccountController(
         return InvalidLoginProblem();
     }
 
+    // A cross-site forced sign-out is accepted: it is only a nuisance.
     [HttpPost("logout")]
     [EndpointName("Logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -225,7 +245,7 @@ public sealed partial class AccountController(
         {
             return Unauthorized();
         }
-        if (!await userManager.CheckPasswordAsync(user, request.Password))
+        if (!(await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)).Succeeded)
         {
             ModelState.AddModelError("password", "The password is incorrect.");
             return ValidationProblem();

@@ -291,6 +291,22 @@ public class AccountEndpointTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Delete_WithWrongPasswords_LocksTheAccount()
+    {
+        var clientSession = await factory.SignedIn();
+        using var client = clientSession.Client;
+
+        for (var i = 0; i < 5; i++)
+        {
+            var wrong = await client.PostAsJsonAsync("/account/delete", new { password = "not my password" }, TestRun.Token);
+            Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
+        }
+
+        using var other = factory.CreateHttpsClient();
+        Assert.Equal(Locked, (await Login(other, clientSession.Email, Accounts.Password)).StatusCode);
+    }
+
+    [Fact]
     public async Task Delete_WhenSignedOut_Returns401()
     {
         using var client = factory.CreateHttpsClient();

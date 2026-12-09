@@ -18,6 +18,7 @@ public static class EmailExtensions
             services.AddHttpClient<ResendEmailSender>(client =>
             {
                 client.BaseAddress = ResendEmailSender.BaseAddress;
+                client.Timeout = TimeSpan.FromSeconds(10);
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("alpinarc-api/1.0");
             });
             services.AddTransient<IEmailSender>(provider =>
