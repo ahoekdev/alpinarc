@@ -27,8 +27,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await db.Database.MigrateAsync();
     }
 
-    /// <summary>The one address in <c>Auth:AdminEmails</c>.</summary>
+    /// <summary>The admin that <c>AdminClient()</c> signs in as, in <c>Auth:AdminEmails</c>.</summary>
     public const string AdminEmail = "admin@alpinarc.test";
+
+    /// <summary>A second address in <c>Auth:AdminEmails</c>, for tests that register an admin themselves.</summary>
+    public const string OtherAdminEmail = "other-admin@alpinarc.test";
 
     // Set here rather than read from appsettings.Development.json, so that tests that run the
     // API in the Production environment start too.
@@ -40,6 +43,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .UseSetting("RateLimiting:LoginsPerMinute", "10000")
         .UseSetting("RateLimiting:AccountEmailsPerMinute", "10000")
         .UseSetting("Auth:AdminEmails:0", AdminEmail)
+        .UseSetting("Auth:AdminEmails:1", OtherAdminEmail)
         .UseSetting("Web:BaseUrl", "https://web.alpinarc.test")
         .UseSetting("Email:Provider", "Smtp")
         .UseSetting("Email:From", "Alpinarc <noreply@alpinarc.test>")

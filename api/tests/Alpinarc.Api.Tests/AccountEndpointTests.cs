@@ -264,7 +264,7 @@ public class AccountEndpointTests(ApiFactory factory)
     public async Task IsAdmin_OnlyForConfiguredAddresses()
     {
         // The configured address in another case: addresses are compared ignoring case.
-        var adminSession = await factory.SignedIn(ApiFactory.AdminEmail.ToUpperInvariant());
+        var adminSession = await factory.SignedIn(ApiFactory.OtherAdminEmail.ToUpperInvariant());
         using var admin = adminSession.Client;
         var userSession = await factory.SignedIn();
         using var user = userSession.Client;
@@ -307,8 +307,8 @@ public class AccountEndpointTests(ApiFactory factory)
     [InlineData("/lodges")]
     public async Task FormEncodedPost_Returns415(string path)
     {
-        var clientSession = await factory.SignedIn();
-        using var client = clientSession.Client;
+        // An admin, so that /lodges gets past authorization to the content-type check.
+        using var client = await factory.AdminClient();
         using var form = new StringContent("name=x&password=x", Encoding.UTF8, "application/x-www-form-urlencoded");
 
         var response = await client.PostAsync(path, form, TestRun.Token);

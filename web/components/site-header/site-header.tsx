@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container/container";
+import { AuthNav } from "./auth-nav";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -13,6 +14,7 @@ export function SiteHeader() {
             <Link href="/stages">Stages</Link>
             <Link href="/tours">Tours</Link>
           </nav>
+          <AuthNav />
         </div>
       </Container>
     </header>

@@ -32,6 +32,8 @@ public class ForwardedHeadersTests(ApiFactory factory)
         {
             Content = JsonContent.Create(new { name = TestNames.Unique("Forwarded Hut") }),
         };
+        // Over http, where the client wouldn't send the Secure session cookie by itself.
+        request.Headers.Add("Cookie", await api.AdminCookie());
         if (forwardedProto is not null)
         {
             request.Headers.Add("X-Forwarded-Proto", forwardedProto);

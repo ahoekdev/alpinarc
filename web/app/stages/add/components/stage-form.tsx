@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button/button";
 import { Field } from "@/components/ui/field/field";
@@ -13,7 +14,7 @@ import {
   useCreateStage,
   useListLodges,
 } from "@/lib/api/__generated__";
-import { getFieldError } from "@/lib/api/problem-details";
+import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import type { CreateStageRequest } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import {
   CreateStageBody,
@@ -38,19 +39,24 @@ const fields = [
 
 export function StageForm() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const lodges = useListLodges();
 
   const createStage = useCreateStage({
     mutation: {
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: getListStagesQueryKey() }),
+      // Back to the list, which loads the new item.
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: getListStagesQueryKey(),
+        });
+        router.push("/stages");
+      },
     },
   });
 
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm({
@@ -62,23 +68,17 @@ export function StageForm() {
     createStage.mutate(
       { data },
       {
-        onSuccess: () => reset(),
-        // Show the API's messages on their fields, e.g. when both lodges are the same.
-        onError: (error) => {
-          for (const field of fields) {
-            const message = getFieldError(error, field);
-            if (message) {
-              setError(field, { message });
-            }
-          }
-        },
+        // The API's messages go on their fields, e.g. when both lodges are the same.
+        onError: (error) =>
+          applyServerErrors(
+            error,
+            setError,
+            fields,
+            "There was a problem saving the stage.",
+          ),
       },
     );
   }
-
-  const hasFieldError = fields.some((field) =>
-    getFieldError(createStage.error, field),
-  );
 
   // valueAsNumber: the inputs hold text, the API takes numbers. An empty input
   // becomes NaN, which the Zod schema rejects.
@@ -86,11 +86,7 @@ export function StageForm() {
     <Form
       onSubmit={handleSubmit(onSubmit)}
       error={
-        lodges.isError
-          ? "Could not load lodges."
-          : createStage.isError && !hasFieldError
-            ? "There was a problem saving the stage."
-            : undefined
+        lodges.isError ? "Could not load lodges." : errors.root?.server?.message
       }
     >
       <Field label="From lodge" error={errors.fromLodgeId?.message}>

@@ -59,11 +59,12 @@ check-api:
     dotnet build Alpinarc.slnx
     dotnet test --solution Alpinarc.slnx --no-build
 
-# CI checks for the web app: lint, formatting, types and build
+# CI checks for the web app: lint, formatting, types, unit tests and build
 [working-directory('web')]
 check-web:
     npm run generate:api
     npm run lint
     npm run format:check
     npm run typecheck
+    npm test
     npm run build

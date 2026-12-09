@@ -35,7 +35,7 @@ just api   # http://localhost:5033
 just web   # http://localhost:3000
 ```
 
-The lodges page (http://localhost:3000/lodges) lists the lodges and has a form to add one. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
+The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens its form at `/lodges/add`, `/stages/add` or `/tours/add`. Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
 In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
 
@@ -58,6 +58,8 @@ Migrations live in `api/src/Alpinarc.Api/Data/Migrations/` and are applied expli
 
 The API tests start their own throwaway Postgres container (Testcontainers), so Docker must be running for `just check` and `just check-api`.
 
+The web app's unit tests use Vitest and sit next to the code they test (`*.test.ts`). Run them with `npm test` in `web/`, or `npx vitest` to rerun on every change.
+
 ## Accounts
 
 The API has user accounts (ASP.NET Core Identity), with a session cookie rather than bearer tokens:
@@ -68,6 +70,15 @@ The API has user accounts (ASP.NET Core Identity), with a session cookie rather 
 - Admins are the addresses in `Auth:AdminEmails`: once confirmed, they get the `Admin` role when they sign in. There are no role tables.
 - CSRF protection is the `SameSite=Lax` cookie plus JSON-only endpoints and no GET that changes state. There are no antiforgery tokens.
 - The Data Protection keys, which sign the cookies and the emailed codes, are stored in Postgres (`data_protection_keys`), so a deploy doesn't sign everyone out or break the links still in inboxes.
+
+- Only admins can add lodges, stages and tours: those POST endpoints need the `Admin` role (401 when signed out, 403 for other users). Reading stays open to everyone.
+
+In the web app, people sign up (`/register`), confirm their address from the emailed link (`/confirm-email`), log in (`/login`), reset a forgotten password (`/forgot-password`, `/reset-password`), and log out or delete their account (`/account`).
+
+- The session comes from `GET /api/account/me` (`useSession()` in `web/lib/auth/session.ts`). A 401 from it means signed out.
+- `web/proxy.ts` checks `/account` and the `/add` pages on the server before they render, by calling the API's `/account/me` with the browser's cookie: signed out goes to `/login?returnTo=…`, and a signed-in user who isn't an admin gets a 404 on an `/add` page. It's an optimistic check: the API's `[Authorize]` is the real protection.
+- One 401 handler on the query client (`web/app/providers.tsx`) flips the session to signed out when any request gets a 401. On `/account` or an `/add` page it also goes to the login page, which brings you back afterwards.
+- `returnTo` only accepts a path on this site (starting with `/`, but not `//`), so it can't be used as an open redirect.
 
 `api/src/Alpinarc.Api/Alpinarc.Api.http` walks through the account endpoints.
 
@@ -105,7 +116,7 @@ The repo has no Railway config file, so the settings below are the record of how
 | `api` | `Web__BaseUrl` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` |
 | `api` | `Auth__AdminEmails__0` | the first admin's address (more as `__1`, `__2`, ...) |
 | `api` | `Email__Provider` | `Resend` |
-| `api` | `Email__From` | the sender, such as `Alpinarc <noreply@example.com>` |
+| `api` | `Email__From` | the sender, an address on `alpine-arc.eu`, such as `Alpinarc <noreply@alpine-arc.eu>` |
 | `api` | `Email__Resend__ApiKey` | the Resend API key (secret) |
 | `web` | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080` |
 | `web` | `PORT` | `3000` |
@@ -114,8 +125,9 @@ The repo has no Railway config file, so the settings below are the record of how
 - `ConnectionStrings__Alpinarc` uses Npgsql's key-value format, because Npgsql doesn't accept the `postgresql://` URL in `DATABASE_URL`. `Gss Encryption Mode=Disable` stops Npgsql from trying Kerberos encryption, which the API image has no library for (it logs a harmless `libgssapi_krb5.so.2` error otherwise).
 - `API_URL` is fixed into the build, because Next writes rewrite destinations into it. After changing it, `web` needs a new build (redeploy), not a restart. It's server-only: the browser never sees it, and the build doesn't call it (the private network isn't available during builds).
 - `Web__BaseUrl` is where the links in emails point. The API checks `Web__*`, `Auth__*` and `Email__*` at startup, so a deploy with a missing or invalid value fails instead of going live.
-- Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month. Until there's a verified domain, Resend only delivers to the address of the Resend account, and `Email__From` has to be `onboarding@resend.dev`; so that address is also the first admin.
-- **Before launching public sign-up**, verify a domain in Resend (with its SPF and DKIM DNS records) and send from it. Check then whether Resend can keep the domain's data in an EU region.
+- Email goes through [Resend](https://resend.com)'s HTTP API, because Railway blocks outbound SMTP below the Pro plan. Resend's free plan sends 100 emails a day and 3,000 a month.
+- `alpine-arc.eu` is a verified domain in Resend, in the EU region (`eu-west-1`), with open and click tracking off. Its DNS has a DKIM `TXT` record on `resend._domainkey` and two SPF `CNAME` records (Resend's Forge) on `send` and `rsend`. The values are on the domain's **Records** tab in Resend.
+- `Email__From` has to be an address on `alpine-arc.eu`; Resend refuses any other sender. If those DNS records are removed or changed, Resend stops sending.
 - Both images listen on `PORT`. It's set explicitly to match each domain's target port, rather than relying on Railway's port detection.
 
 ### Migrations
