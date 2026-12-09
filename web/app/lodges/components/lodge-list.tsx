@@ -10,7 +10,7 @@ import {
   ListItemMeta,
 } from "@/components/ui/list/list";
 import { LoadingState } from "@/components/ui/state/loading-state";
-import { FavoriteButton } from "@/components/ui/favorite-button/favorite-button";
+import { FavoriteButton } from "@/components/favorite-button/favorite-button";
 import {
   getListFavoriteLodgesQueryKey,
   useAddFavoriteLodge,
