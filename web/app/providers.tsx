@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/ui/toast/toast";
 import { isProtectedPath, loginUrl } from "@/lib/auth/paths";
+import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
 import { errorStatus } from "@/lib/api/problem-details";
 
 /**
@@ -33,6 +34,13 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     setRouter(router);
   }, [setRouter, router]);
+
+  // The session cookie slides: only a request from the browser gets the
+  // renewed cookie back, and the server reads the session itself, so ask once
+  // per visit. The answer doesn't matter.
+  useEffect(() => {
+    fetch(getGetCurrentUserUrl()).catch(() => {});
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
