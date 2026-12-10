@@ -1,9 +1,5 @@
 @baseUrl = http://localhost:5033
 
-GET {{baseUrl}}/health
-
-###
-
 GET {{baseUrl}}/health/ready
 
 ###

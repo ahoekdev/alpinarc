@@ -28,7 +28,7 @@ public class ErrorResponseTests(ApiFactory factory)
         // Nothing listens on port 1, so the database query throws.
         using var unreachableDb = factory.WithWebHostBuilder(builder => builder
             .UseEnvironment("Production")
-            .UseSetting("ConnectionStrings:Alpinarc", "Host=localhost;Port=1;Database=x;Username=x;Password=x"));
+            .UseSetting("ConnectionStrings:Alpinarc", TestData.UnreachableDatabase));
         using var client = unreachableDb.CreateClient();
 
         var response = await client.GetAsync("/lodges", TestRun.Token);
@@ -37,12 +37,33 @@ public class ErrorResponseTests(ApiFactory factory)
         Assert.Null(problem.Detail);
     }
 
+    [Fact]
+    public async Task Create_WhenSignedOut_ReturnsProblemDetails401()
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/lodges", new { name = "Hut" }, TestRun.Token);
+
+        await AssertProblemDetails(response, HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Create_AsRegularUser_ReturnsProblemDetails403()
+    {
+        var session = await factory.SignedIn();
+        using var client = session.Client;
+
+        var response = await client.PostAsJsonAsync("/lodges", new { name = "Hut" }, TestRun.Token);
+
+        await AssertProblemDetails(response, HttpStatusCode.Forbidden);
+    }
+
     private static async Task<ProblemDetails> AssertProblemDetails(
         HttpResponseMessage response, HttpStatusCode expectedStatus)
     {
         Assert.Equal(expectedStatus, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
         Assert.NotNull(problem);
         Assert.Equal((int)expectedStatus, problem.Status);
         return problem;

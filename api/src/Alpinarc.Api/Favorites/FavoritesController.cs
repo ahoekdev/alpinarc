@@ -1,7 +1,6 @@
-using Alpinarc.Api.Accounts;
+using System.Security.Claims;
 using Alpinarc.Api.Data;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -16,9 +15,9 @@ namespace Alpinarc.Api.Favorites;
 [Authorize]
 [Route("favorites")]
 [Produces("application/json")]
-public class FavoritesController(AlpinarcDbContext db, UserManager<User> userManager) : ControllerBase
+public sealed class FavoritesController(AlpinarcDbContext db) : ControllerBase
 {
-    private Guid UserId => Guid.Parse(userManager.GetUserId(User)!);
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     /// <summary>The IDs of the signed-in user's favorite lodges.</summary>
     [HttpGet("lodges")]
@@ -58,7 +57,7 @@ public class FavoritesController(AlpinarcDbContext db, UserManager<User> userMan
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.ForeignKeyViolation,
-            ConstraintName: "fk_lodge_favorites_users_user_id",
+            ConstraintName: LodgeFavoriteConfiguration.UserForeignKey,
         })
         {
             return Unauthorized();
@@ -66,7 +65,7 @@ public class FavoritesController(AlpinarcDbContext db, UserManager<User> userMan
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.ForeignKeyViolation,
-            ConstraintName: "fk_lodge_favorites_lodges_lodge_id",
+            ConstraintName: LodgeFavoriteConfiguration.LodgeForeignKey,
         })
         {
             return NotFound();

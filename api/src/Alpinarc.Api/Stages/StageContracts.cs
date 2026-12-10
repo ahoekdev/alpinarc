@@ -14,16 +14,16 @@ public sealed class CreateStageRequest
 
     public required Guid ToLodgeId { get; init; }
 
-    [Range(StageLimits.MinDistanceMeters, StageLimits.MaxDistanceMeters)]
+    [Range(StageConfiguration.MinDistanceMeters, StageConfiguration.MaxDistanceMeters)]
     public required int DistanceMeters { get; init; }
 
-    [Range(StageLimits.MinElevationMeters, StageLimits.MaxElevationMeters)]
+    [Range(StageConfiguration.MinElevationMeters, StageConfiguration.MaxElevationMeters)]
     public required int AscentMeters { get; init; }
 
-    [Range(StageLimits.MinElevationMeters, StageLimits.MaxElevationMeters)]
+    [Range(StageConfiguration.MinElevationMeters, StageConfiguration.MaxElevationMeters)]
     public required int DescentMeters { get; init; }
 
-    [Range(StageLimits.MinDurationMinutes, StageLimits.MaxDurationMinutes)]
+    [Range(StageConfiguration.MinDurationMinutes, StageConfiguration.MaxDurationMinutes)]
     public required int DurationMinutes { get; init; }
 }
 
@@ -49,14 +49,8 @@ public sealed record StageResponse(
             stage.DurationMinutes,
             stage.CreatedAt);
 
+    private static readonly Func<Stage, StageResponse> _compiled = Projection.Compile();
+
     /// <summary>For a stage that is already loaded, with its two lodges.</summary>
-    public static StageResponse From(Stage stage) => new(
-        stage.Id,
-        LodgeSummary.From(stage.FromLodge),
-        LodgeSummary.From(stage.ToLodge),
-        stage.DistanceMeters,
-        stage.AscentMeters,
-        stage.DescentMeters,
-        stage.DurationMinutes,
-        stage.CreatedAt);
+    public static StageResponse From(Stage stage) => _compiled(stage);
 }

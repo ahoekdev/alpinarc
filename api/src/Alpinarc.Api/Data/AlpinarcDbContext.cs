@@ -4,7 +4,6 @@ using Alpinarc.Api.Lodges;
 using Alpinarc.Api.Stages;
 using Alpinarc.Api.Tours;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,11 +37,6 @@ public sealed class AlpinarcDbContext(DbContextOptions<AlpinarcDbContext> option
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
-        // Plain table names instead of Identity's AspNet* ones.
-        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
-        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
-        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
 
         builder.HasCollation(
             CaseInsensitiveCollation, locale: "und-u-ks-level2", provider: "icu", deterministic: false);

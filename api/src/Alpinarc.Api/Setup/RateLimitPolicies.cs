@@ -6,23 +6,23 @@ namespace Alpinarc.Api.Setup;
 /// <summary>Names of the rate-limiting policies, for <see cref="EnableRateLimitingAttribute"/>.</summary>
 public static class RateLimitPolicies
 {
-    /// <summary>Anonymous write endpoints, limited per minute by <c>RateLimiting:WritesPerMinute</c>.</summary>
+    /// <summary>Write endpoints (admin-only), limited per minute, shared by all callers, by <c>RateLimiting:WritesPerMinute</c>.</summary>
     public const string Writes = "writes";
 
     /// <summary>Password checks (login, delete account), per client IP by <c>RateLimiting:LoginsPerMinute</c>.</summary>
     public const string Login = "login";
 
     /// <summary>
-    /// Account endpoints that send email or take a code from one (register, resend confirmation,
-    /// forgot and reset password), per client IP by <c>RateLimiting:AccountEmailsPerMinute</c>.
+    /// Account endpoints that send email or take a code from one (register, confirm email, resend
+    /// confirmation, forgot and reset password), per client IP by <c>RateLimiting:AccountEmailsPerMinute</c>.
     /// </summary>
     public const string AccountEmails = "account-emails";
 
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// The write endpoints are anonymous until there is authentication, so they share one
-        /// fixed-window limit. The auth endpoints are limited per client: RemoteIpAddress is the
+        /// The write endpoints are admin-only, but share one global fixed-window limit across
+        /// all callers. The auth endpoints are limited per client: RemoteIpAddress is the
         /// real client IP (see <see cref="ForwardedHeadersExtensions"/>).
         /// Rejected requests get a 429, which UseStatusCodePages turns into ProblemDetails.
         /// </summary>

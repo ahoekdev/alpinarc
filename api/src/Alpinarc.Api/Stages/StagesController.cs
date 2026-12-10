@@ -12,7 +12,7 @@ namespace Alpinarc.Api.Stages;
 [ApiController]
 [Route("stages")]
 [Produces("application/json")]
-public class StagesController(AlpinarcDbContext db) : ControllerBase
+public sealed class StagesController(AlpinarcDbContext db) : ControllerBase
 {
     [HttpGet]
     [EndpointName("ListStages")]
@@ -38,12 +38,7 @@ public class StagesController(AlpinarcDbContext db) : ControllerBase
             .Select(StageResponse.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (stage is null)
-        {
-            return NotFound();
-        }
-
-        return stage;
+        return stage is null ? NotFound() : stage;
     }
 
     [Authorize(Roles = Roles.Admin)]

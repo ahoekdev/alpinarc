@@ -31,6 +31,7 @@ public static class IdentityExtensions
             // Protection loads its keys at startup.
             if (!OptionsBuilderExtensions.IsGeneratingOpenApi)
             {
+                // Keys are stored unencrypted on purpose: one service, and backups stay inside Railway; revisit if dumps leave Railway.
                 dataProtection.PersistKeysToDbContext<AlpinarcDbContext>();
             }
 

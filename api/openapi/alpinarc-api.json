@@ -631,6 +631,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1078,6 +1088,7 @@
             ]
           },
           "stageIds": {
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "string",
@@ -1421,7 +1432,7 @@
             "format": "int64"
           }
         },
-        "description": "Sums over a tour's stages; all 0 for an empty tour. `long`, because a tour\nhas no limit on its number of stages."
+        "description": "Sums over a tour's stages; all 0 for an empty tour. `long`, because the\ndatabase itself puts no limit on a tour's number of stages."
       },
       "ValidationProblemDetails": {
         "type": "object",

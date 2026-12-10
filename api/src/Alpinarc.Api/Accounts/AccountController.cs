@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace Alpinarc.Api.Accounts;
 
@@ -15,8 +17,11 @@ namespace Alpinarc.Api.Accounts;
 /// SignInManager. Every endpoint takes and returns JSON, and none of them is a GET that changes
 /// state: together with the SameSite=Lax cookie, that is the CSRF protection.
 ///
-/// Account enumeration: register says when an address is taken, but login answers the same for a
-/// wrong address and a wrong password, and resend confirmation and forgot password always answer 204.
+/// Account enumeration is only partly closed: login answers the same for an unknown address and a
+/// wrong password (but skips the password hash for an unknown address, so its timing can tell the
+/// two apart), and resend confirmation and forgot password always answer 204. But register says
+/// "already registered", an unconfirmed or locked account answers 403 or 423 without needing the
+/// password, and emails are sent inline, so response times can differ.
 /// </summary>
 [ApiController]
 [Route("account")]
@@ -41,7 +46,20 @@ public sealed partial class AccountController(
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
         var user = new User { UserName = request.Email, Email = request.Email };
-        var result = await userManager.CreateAsync(user, request.Password);
+        IdentityResult result;
+        try
+        {
+            result = await userManager.CreateAsync(user, request.Password);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+        })
+        {
+            // Two registrations for one address raced past Identity's duplicate check.
+            ModelState.AddModelError("email", AlreadyRegistered);
+            return ValidationProblem();
+        }
         if (!result.Succeeded)
         {
             AddErrors(result, passwordKey: "password");
@@ -54,13 +72,14 @@ public sealed partial class AccountController(
 
     [HttpPost("confirm-email")]
     [EndpointName("ConfirmEmail")]
+    [EnableRateLimiting(RateLimitPolicies.AccountEmails)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
     {
-        var user = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null || DecodeCode(request.Code) is not { } code)
+        if (await FindUserForLink(request.UserId, request.Code) is not ({ } user, { } code))
         {
             return InvalidLinkProblem();
         }
@@ -112,25 +131,20 @@ public sealed partial class AccountController(
         // Identity checks a confirmed email and lockout before the password.
         var result = await signInManager.PasswordSignInAsync(
             user, request.Password, isPersistent: true, lockoutOnFailure: true);
-        if (result.Succeeded)
+        return result switch
         {
-            return NoContent();
-        }
-        if (result.IsLockedOut)
-        {
-            return Problem(
+            { Succeeded: true } => NoContent(),
+            { IsLockedOut: true } => Problem(
                 statusCode: StatusCodes.Status423Locked,
-                title: "Too many failed attempts. Try again in a few minutes.");
-        }
-        if (result.IsNotAllowed)
-        {
-            return Problem(
+                title: "Too many failed attempts. Try again in a few minutes."),
+            { IsNotAllowed: true } => Problem(
                 statusCode: StatusCodes.Status403Forbidden,
-                title: "Confirm your email address before signing in.");
-        }
-        return InvalidLoginProblem();
+                title: "Confirm your email address before signing in."),
+            _ => InvalidLoginProblem(),
+        };
     }
 
+    // A cross-site forced sign-out is accepted: it is only a nuisance.
     [HttpPost("logout")]
     [EndpointName("Logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -149,11 +163,9 @@ public sealed partial class AccountController(
     {
         // The cookie can outlive the account (deleted from another session).
         var user = await userManager.GetUserAsync(User);
-        if (user is null)
-        {
-            return Unauthorized();
-        }
-        return new CurrentUserResponse(user.Email!, User.IsInRole(Roles.Admin));
+        return user is null
+            ? Unauthorized()
+            : new CurrentUserResponse(user.Email!, User.IsInRole(Roles.Admin));
     }
 
     /// <summary>Sends a password-reset email, but only for a confirmed account. Always 204.</summary>
@@ -171,7 +183,7 @@ public sealed partial class AccountController(
         {
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
             await TrySend(
-                (sender, ct) => sender.SendPasswordResetAsync(user.Email!, Link("reset-password", user, token), ct),
+                ct => emailSender.SendPasswordResetAsync(user.Email!, Link("reset-password", user, token), ct),
                 cancellationToken);
         }
         return NoContent();
@@ -190,8 +202,7 @@ public sealed partial class AccountController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
-        var user = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null || DecodeCode(request.Code) is not { } code)
+        if (await FindUserForLink(request.UserId, request.Code) is not ({ } user, { } code))
         {
             return InvalidLinkProblem();
         }
@@ -225,7 +236,7 @@ public sealed partial class AccountController(
         {
             return Unauthorized();
         }
-        if (!await userManager.CheckPasswordAsync(user, request.Password))
+        if (!(await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)).Succeeded)
         {
             ModelState.AddModelError("password", "The password is incorrect.");
             return ValidationProblem();
@@ -245,7 +256,7 @@ public sealed partial class AccountController(
     {
         var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await TrySend(
-            (sender, ct) => sender.SendEmailConfirmationAsync(user.Email!, Link("confirm-email", user, token), ct),
+            ct => emailSender.SendEmailConfirmationAsync(user.Email!, Link("confirm-email", user, token), ct),
             cancellationToken);
     }
 
@@ -253,11 +264,11 @@ public sealed partial class AccountController(
     /// A failed send is logged, not returned: an error would tell an anonymous caller that the
     /// address has an account. The user can ask for the email again.
     /// </summary>
-    private async Task TrySend(Func<IEmailSender, CancellationToken, Task> send, CancellationToken cancellationToken)
+    private async Task TrySend(Func<CancellationToken, Task> send, CancellationToken cancellationToken)
     {
         try
         {
-            await send(emailSender, cancellationToken);
+            await send(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -277,6 +288,12 @@ public sealed partial class AccountController(
                 ["userId"] = user.Id.ToString(),
                 ["code"] = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token)),
             });
+
+    /// <summary>The user and decoded token of an emailed link, or null if either is invalid.</summary>
+    private async Task<(User User, string Code)?> FindUserForLink(Guid userId, string encodedCode) =>
+        await userManager.FindByIdAsync(userId.ToString()) is { } user && DecodeCode(encodedCode) is { } code
+            ? (user, code)
+            : null;
 
     private static string? DecodeCode(string code)
     {

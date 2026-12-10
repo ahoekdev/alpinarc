@@ -69,7 +69,10 @@ public static class ForwardedHeadersExtensions
             context.Connection.RemoteIpAddress = client.Address;
         }
 
+        // Deliberately lowercase: the scheme is compared against "http" and "https", not normalized for storage.
+#pragma warning disable CA1308
         var scheme = FirstEntry(headers["X-Forwarded-Proto"].ToString()).ToLowerInvariant();
+#pragma warning restore CA1308
         if (scheme is "http" or "https")
         {
             context.Request.Scheme = scheme;

@@ -24,18 +24,3 @@ public sealed class Stage
 
     public DateTimeOffset CreatedAt { get; init; }
 }
-
-public static class StageLimits
-{
-    public const int MinDistanceMeters = 1;
-
-    public const int MaxDistanceMeters = 100_000;
-
-    public const int MinElevationMeters = 0;
-
-    public const int MaxElevationMeters = 10_000;
-
-    public const int MinDurationMinutes = 1;
-
-    public const int MaxDurationMinutes = 24 * 60;
-}

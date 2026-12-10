@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Alpinarc.Api.Tests;
 
 /// <summary>Helpers for tests that need an account.</summary>
-internal static class Accounts
+internal static class TestAccounts
 {
     public const string Password = "correct horse battery";
 
