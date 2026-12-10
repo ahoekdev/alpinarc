@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { DeleteButton } from "@/components/delete-button/delete-button";
@@ -19,21 +18,16 @@ import {
   useDeleteTour,
   useGetTour,
 } from "@/lib/api/__generated__";
-import { useSession } from "@/lib/auth/session";
 import { formatNumbers, formatStageRoute } from "@/lib/format";
 
-type TourDetailsProps = {
-  params: Promise<{ id: string }>;
-};
+type TourDetailsProps = { id: string; isAdmin: boolean };
 
-export function TourDetails({ params }: TourDetailsProps) {
-  const { id } = use(params);
+export function TourDetails({ id, isAdmin }: TourDetailsProps) {
   const getTour = useGetTour(id, {
     // A 404 won't change on a retry.
     query: { retry: (count, error) => error.status !== 404 && count < 3 },
   });
 
-  const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
   const deleteTour = useDeleteTour({
@@ -62,7 +56,7 @@ export function TourDetails({ params }: TourDetailsProps) {
   return (
     <Stack>
       <PageTitle>{getTour.data.name}</PageTitle>
-      {session.data?.isAdmin && (
+      {isAdmin && (
         <DeleteButton
           name={getTour.data.name}
           dialogTitle={`Delete tour '${getTour.data.name}'?`}

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { Container } from "@/components/ui/container/container";
 import { Page } from "@/components/ui/page/page";
 import { LoadingState } from "@/components/ui/state/loading-state";
+import { getGetTourQueryOptions } from "@/lib/api/__generated__";
+import { createServerQueryClient } from "@/lib/api/server-query-client";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { TourDetails } from "./components/tour-details";
 
 export const metadata: Metadata = {
@@ -16,9 +20,24 @@ export default function TourPage({ params }: PageProps<"/tours/[id]">) {
     <Page>
       <Container>
         <Suspense fallback={<LoadingState entityName="tour" />}>
-          <TourDetails params={params} />
+          <Tour params={params} />
         </Suspense>
       </Container>
     </Page>
+  );
+}
+
+async function Tour({ params }: Pick<PageProps<"/tours/[id]">, "params">) {
+  const { id } = await params;
+  const queryClient = createServerQueryClient();
+  const [user] = await Promise.all([
+    getCurrentUser(),
+    queryClient.prefetchQuery(getGetTourQueryOptions(id)),
+  ]);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <TourDetails id={id} isAdmin={!!user?.isAdmin} />
+    </HydrationBoundary>
   );
 }
