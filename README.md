@@ -35,7 +35,7 @@ just api   # http://localhost:5033
 just web   # http://localhost:3000
 ```
 
-The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens its form at `/lodges/add`, `/stages/add` or `/tours/add`, and a trash button on each lodge and stage in the lists and on a tour's page, which deletes it at once (a lodge used by a stage, or a stage used by a tour, can't be deleted). Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
+The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens a dialog with the form, and a trash button on each lodge and stage in the lists and on a tour's page, which deletes it after asking to confirm (a lodge used by a stage, or a stage used by a tour, can't be deleted). Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
 In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
 
@@ -77,8 +77,8 @@ The API has user accounts (ASP.NET Core Identity), with a session cookie rather 
 In the web app, people sign up (`/register`), confirm their address from the emailed link (`/confirm-email`), log in (`/login`), reset a forgotten password (`/forgot-password`, `/reset-password`), and log out or delete their account (`/account`).
 
 - The session comes from `GET /api/account/me` (`useSession()` in `web/lib/auth/session.ts`). A 401 from it means signed out.
-- `web/proxy.ts` checks `/account` and the `/add` pages on the server before they render, by calling the API's `/account/me` with the browser's cookie: signed out goes to `/login?returnTo=…`, and a signed-in user who isn't an admin gets a 404 on an `/add` page. It's an optimistic check: the API's `[Authorize]` is the real protection.
-- One 401 handler on the query client (`web/app/providers.tsx`) flips the session to signed out when any request gets a 401. On `/account` or an `/add` page it also goes to the login page, which brings you back afterwards.
+- `web/proxy.ts` checks `/account` on the server before they render, by calling the API's `/account/me` with the browser's cookie: signed out goes to `/login?returnTo=…`. It's an optimistic check: the API's `[Authorize]` is the real protection.
+- One 401 handler on the query client (`web/app/providers.tsx`) flips the session to signed out when any request gets a 401. On `/account` it also goes to the login page, which brings you back afterwards.
 - `returnTo` only accepts a path on this site (starting with `/`, but not `//`), so it can't be used as an open redirect.
 
 `api/src/Alpinarc.Api/Alpinarc.Api.http` walks through the account endpoints.

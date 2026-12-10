@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminAddLink } from "@/components/admin-add-link/admin-add-link";
+import { AddLodge } from "./components/add-lodge";
 import { Container } from "@/components/ui/container/container";
 import { Page } from "@/components/ui/page/page";
 import { PageTitle } from "@/components/ui/page-title/page-title";
@@ -16,7 +16,7 @@ export default function LodgesPage() {
       <Container>
         <Stack>
           <PageTitle>Lodges</PageTitle>
-          <AdminAddLink href="/lodges/add">Add lodge</AdminAddLink>
+          <AddLodge />
           <LodgeList />
         </Stack>
       </Container>

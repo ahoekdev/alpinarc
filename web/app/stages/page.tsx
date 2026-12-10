@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminAddLink } from "@/components/admin-add-link/admin-add-link";
+import { AddStage } from "./components/add-stage";
 import { Container } from "@/components/ui/container/container";
 import { Page } from "@/components/ui/page/page";
 import { PageTitle } from "@/components/ui/page-title/page-title";
@@ -16,7 +16,7 @@ export default function StagesPage() {
       <Container>
         <Stack>
           <PageTitle>Stages</PageTitle>
-          <AdminAddLink href="/stages/add">Add stage</AdminAddLink>
+          <AddStage />
           <StageList />
         </Stack>
       </Container>

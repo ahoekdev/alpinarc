@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form/form";
 import { Button } from "@/components/ui/button/button";
@@ -16,18 +15,17 @@ import {
   createLodgeBodyNameMax,
 } from "@/lib/api/__generated__/index.zod";
 
-export function LodgeForm() {
+export function LodgeForm({ onSuccess }: { onSuccess: () => void }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   const createLodge = useCreateLodge({
     mutation: {
-      // Back to the list, which loads the new item.
+      // Refresh the list, which loads the new item, then close the dialog.
       onSuccess: async () => {
         await queryClient.invalidateQueries({
           queryKey: getListLodgesQueryKey(),
         });
-        router.push("/lodges");
+        onSuccess();
       },
     },
   });

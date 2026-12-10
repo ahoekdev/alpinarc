@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  isAdminPath,
   isProtectedPath,
   isSignedOutPath,
   loginUrl,
@@ -55,21 +54,20 @@ describe("safeReturnTo", () => {
 });
 
 describe("path checks", () => {
-  it.each(["/account", "/lodges/add", "/stages/add", "/tours/add"])(
-    "%s is protected",
-    (path) => expect(isProtectedPath(path)).toBe(true),
+  it.each(["/account"])("%s is protected", (path) =>
+    expect(isProtectedPath(path)).toBe(true),
   );
 
-  it.each(["/", "/lodges", "/tours/123", "/login", "/account/extra"])(
-    "%s is not protected",
-    (path) => expect(isProtectedPath(path)).toBe(false),
+  it.each([
+    "/",
+    "/lodges",
+    "/tours/123",
+    "/login",
+    "/account/extra",
+    "/lodges/add",
+  ])("%s is not protected", (path) =>
+    expect(isProtectedPath(path)).toBe(false),
   );
-
-  it("only the /add pages are admin pages", () => {
-    expect(isAdminPath("/lodges/add")).toBe(true);
-    expect(isAdminPath("/account")).toBe(false);
-    expect(isAdminPath("/lodges")).toBe(false);
-  });
 
   it("login and register are the signed-out pages", () => {
     expect(isSignedOutPath("/login")).toBe(true);
