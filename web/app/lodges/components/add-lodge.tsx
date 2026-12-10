@@ -1,12 +1,15 @@
 "use client";
 
-import { AdminAddDialog } from "@/components/admin-add-dialog/admin-add-dialog";
+import { Dialog } from "@/components/ui/dialog/dialog";
+import { useSession } from "@/lib/auth/session";
 import { LodgeForm } from "./lodge-form";
 
+/** The "Add lodge" button and its dialog, only for admins. */
 export function AddLodge() {
-  return (
-    <AdminAddDialog title="Add lodge">
+  const session = useSession();
+  return session.data?.isAdmin ? (
+    <Dialog trigger="Add lodge" title="Add lodge">
       {(close) => <LodgeForm onSuccess={close} />}
-    </AdminAddDialog>
-  );
+    </Dialog>
+  ) : null;
 }

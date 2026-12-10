@@ -1,12 +1,15 @@
 "use client";
 
-import { AdminAddDialog } from "@/components/admin-add-dialog/admin-add-dialog";
+import { Dialog } from "@/components/ui/dialog/dialog";
+import { useSession } from "@/lib/auth/session";
 import { StageForm } from "./stage-form";
 
+/** The "Add stage" button and its dialog, only for admins. */
 export function AddStage() {
-  return (
-    <AdminAddDialog title="Add stage">
+  const session = useSession();
+  return session.data?.isAdmin ? (
+    <Dialog trigger="Add stage" title="Add stage">
       {(close) => <StageForm onSuccess={close} />}
-    </AdminAddDialog>
-  );
+    </Dialog>
+  ) : null;
 }
