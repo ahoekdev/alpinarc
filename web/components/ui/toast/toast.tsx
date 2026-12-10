@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { X } from "lucide-react";
 import { Toast } from "@base-ui/react/toast";
 import styles from "./toast.module.css";
 
@@ -38,7 +39,7 @@ function ToastList() {
         <Toast.Description className={styles.description} />
       </div>
       <Toast.Close className={styles.close} aria-label="Close">
-        ×
+        <X aria-hidden="true" />
       </Toast.Close>
     </Toast.Root>
   ));

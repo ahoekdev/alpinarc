@@ -67,7 +67,6 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation,

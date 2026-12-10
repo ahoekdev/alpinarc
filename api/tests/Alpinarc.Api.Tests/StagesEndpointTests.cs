@@ -233,34 +233,6 @@ public class StagesEndpointTests(ApiFactory factory)
         Assert.Equal(b.Id, back.FromLodge.Id);
     }
 
-    private static Task<HttpResponseMessage> PostStage(
-        HttpClient client, Guid fromLodgeId, Guid toLodgeId, int distanceMeters = 8200, int ascentMeters = 650,
-        int descentMeters = 1320, int durationMinutes = 210) =>
-        client.PostAsJsonAsync("/stages", new
-        {
-            fromLodgeId,
-            toLodgeId,
-            distanceMeters,
-            ascentMeters,
-            descentMeters,
-            durationMinutes,
-        }, TestRun.Token);
-
-    private static async Task<ValidationProblemDetails> AssertBadRequest(HttpResponseMessage response)
-    {
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestRun.Token);
-        Assert.NotNull(problem);
-        return problem;
-    }
-
-    private static async Task<LodgeResponse> CreateLodgeNamed(HttpClient client, string name)
-    {
-        var response = await client.PostAsJsonAsync("/lodges", new { name }, TestRun.Token);
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<LodgeResponse>(TestRun.Token))!;
-    }
-
     [Fact]
     public async Task Delete_UnusedStage_Returns204ThenGetReturns404()
     {
@@ -296,5 +268,33 @@ public class StagesEndpointTests(ApiFactory factory)
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
         Assert.Equal("Used by 1 tours", problem?.Detail);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/stages/{stage.Id}", TestRun.Token)).StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> PostStage(
+        HttpClient client, Guid fromLodgeId, Guid toLodgeId, int distanceMeters = 8200, int ascentMeters = 650,
+        int descentMeters = 1320, int durationMinutes = 210) =>
+        client.PostAsJsonAsync("/stages", new
+        {
+            fromLodgeId,
+            toLodgeId,
+            distanceMeters,
+            ascentMeters,
+            descentMeters,
+            durationMinutes,
+        }, TestRun.Token);
+
+    private static async Task<ValidationProblemDetails> AssertBadRequest(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestRun.Token);
+        Assert.NotNull(problem);
+        return problem;
+    }
+
+    private static async Task<LodgeResponse> CreateLodgeNamed(HttpClient client, string name)
+    {
+        var response = await client.PostAsJsonAsync("/lodges", new { name }, TestRun.Token);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<LodgeResponse>(TestRun.Token))!;
     }
 }

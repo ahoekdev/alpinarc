@@ -202,18 +202,21 @@ public class LodgesEndpointTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [Fact]
-    public async Task Delete_LodgeUsedByAStage_Returns409AndKeepsTheLodge()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Delete_LodgeUsedByAStage_Returns409AndKeepsTheLodge(bool lodgeIsStart)
     {
         using var client = await factory.AdminClient();
         var stage = await TestData.CreateStage(client);
+        var lodge = lodgeIsStart ? stage.FromLodge : stage.ToLodge;
 
-        var response = await client.DeleteAsync($"/lodges/{stage.FromLodge.Id}", TestRun.Token);
+        var response = await client.DeleteAsync($"/lodges/{lodge.Id}", TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
         Assert.Equal("Used by 1 stages", problem?.Detail);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/lodges/{stage.FromLodge.Id}", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/lodges/{lodge.Id}", TestRun.Token)).StatusCode);
     }
 
     [Fact]
