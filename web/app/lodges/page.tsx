@@ -41,7 +41,7 @@ async function Lodges() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AddLodge isAdmin={!!user?.isAdmin} />
+      {user?.isAdmin && <AddLodge />}
       <LodgeList signedIn={!!user} isAdmin={!!user?.isAdmin} />
     </HydrationBoundary>
   );

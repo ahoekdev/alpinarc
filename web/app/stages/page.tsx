@@ -32,7 +32,7 @@ async function Stages() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AddStage isAdmin={!!user?.isAdmin} />
+      {user?.isAdmin && <AddStage />}
       <StageList isAdmin={!!user?.isAdmin} />
     </HydrationBoundary>
   );

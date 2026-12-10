@@ -32,7 +32,7 @@ async function Tours() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AddTour isAdmin={!!user?.isAdmin} />
+      {user?.isAdmin && <AddTour />}
       <TourList />
     </HydrationBoundary>
   );
