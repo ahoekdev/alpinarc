@@ -1,4 +1,5 @@
-.primary {
+.primary,
+.secondary {
   display: inline-block;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-primary);
@@ -7,6 +8,11 @@
   color: #fff;
   text-decoration: none;
   cursor: pointer;
+}
+
+.secondary {
+  background-color: var(--color-background);
+  color: var(--color-primary);
 }
 
 .link {
@@ -28,6 +34,7 @@
 }
 
 .primary[data-disabled],
+.secondary[data-disabled],
 .link[data-disabled],
 .icon[data-disabled] {
   opacity: 0.5;

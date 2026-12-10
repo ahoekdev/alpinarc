@@ -26,7 +26,7 @@ export function Dialog({ trigger, title, children }: DialogProps) {
           {typeof children === "function"
             ? children(() => setOpen(false))
             : children}
-          <BaseDialog.Close render={<Button variant="link" />}>
+          <BaseDialog.Close render={<Button variant="secondary" />}>
             Close
           </BaseDialog.Close>
         </BaseDialog.Popup>
