@@ -28,12 +28,8 @@ import { errorStatus } from "@/lib/api/problem-details";
  */
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [{ queryClient, setRouter }] = useState(createQueryClient);
-
-  // The client outlives renders, so the router is handed to it from an effect.
-  useEffect(() => {
-    setRouter(router);
-  }, [setRouter, router]);
+  // The router's methods are the same on every render, so the first one does.
+  const [queryClient] = useState(() => createQueryClient(router));
 
   // The session cookie slides: only a request from the browser gets the
   // renewed cookie back, and the server reads the session itself, so ask once
@@ -49,36 +45,25 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 }
 
-type Router = ReturnType<typeof useRouter>;
-
-function createQueryClient() {
-  let router: Router | undefined;
-
+function createQueryClient(router: ReturnType<typeof useRouter>) {
   function onError(error: unknown) {
     if (errorStatus(error) !== 401) return;
 
-    router?.refresh();
+    router.refresh();
     const { pathname, search } = window.location;
     if (isProtectedPath(pathname)) {
-      router?.push(loginUrl(pathname + search));
+      router.push(loginUrl(pathname + search));
     }
   }
 
-  const queryClient: QueryClient = new QueryClient({
+  return new QueryClient({
     // The server's prefetched data shouldn't be refetched right after hydration.
     defaultOptions: { queries: { staleTime: 60_000 } },
     queryCache: new QueryCache({
-      onError: (error) => onError(error),
+      onError,
     }),
     mutationCache: new MutationCache({
-      onError: (error) => onError(error),
+      onError,
     }),
   });
-
-  return {
-    queryClient,
-    setRouter: (appRouter: Router) => {
-      router = appRouter;
-    },
-  };
 }
