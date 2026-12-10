@@ -5,14 +5,13 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button/button";
 import { useLogout } from "@/lib/api/__generated__";
 import { isProtectedPath } from "@/lib/auth/paths";
-import { clearSession } from "@/lib/auth/session";
 
 type LogoutButtonProps = {
   variant?: "primary" | "link";
 };
 
 /**
- * Logs out and clears the query cache. On a public page you stay where you
+ * Logs out and resets the query cache. On a public page you stay where you
  * are; from `/account` you go to `/`.
  */
 export function LogoutButton({ variant }: LogoutButtonProps) {
@@ -25,7 +24,7 @@ export function LogoutButton({ variant }: LogoutButtonProps) {
           router.push("/");
         }
         router.refresh();
-        await clearSession(queryClient);
+        await queryClient.resetQueries();
       },
     },
   });

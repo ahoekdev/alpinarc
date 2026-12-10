@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -19,11 +18,9 @@ import {
 } from "@/lib/api/__generated__/index.zod";
 import { errorStatus } from "@/lib/api/problem-details";
 import { safeReturnTo } from "@/lib/auth/paths";
-import { refreshSession } from "@/lib/auth/session";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 export function LoginForm() {
-  const queryClient = useQueryClient();
   const router = useRouter();
   // A signed-in user never sees this page: proxy.ts sends them on.
   const searchParams = useSearchParams();
@@ -39,7 +36,6 @@ export function LoginForm() {
         // Next keeps a visited page's state around for when you come back,
         // so don't leave the password in it.
         form.reset();
-        await refreshSession(queryClient);
         router.replace(
           safeReturnTo(searchParams.get("returnTo"), window.location.origin),
         );
