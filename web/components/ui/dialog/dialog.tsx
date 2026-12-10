@@ -9,8 +9,8 @@ type DialogProps = {
   /** The label of the button that opens the dialog. */
   trigger: ReactNode;
   title: ReactNode;
-  /** Content, or a function that gets `close`, e.g. to close after a form saves. */
-  children: ReactNode | ((close: () => void) => ReactNode);
+  /** The content. It gets `close`, e.g. to close the dialog after a form saves. */
+  children: (close: () => void) => ReactNode;
 };
 
 export function Dialog({ trigger, title, children }: DialogProps) {
@@ -23,9 +23,7 @@ export function Dialog({ trigger, title, children }: DialogProps) {
         <BaseDialog.Backdrop className={styles.backdrop} />
         <BaseDialog.Popup className={styles.popup}>
           <BaseDialog.Title>{title}</BaseDialog.Title>
-          {typeof children === "function"
-            ? children(() => setOpen(false))
-            : children}
+          {children(() => setOpen(false))}
           <BaseDialog.Close render={<Button variant="secondary" />}>
             Close
           </BaseDialog.Close>
