@@ -13,7 +13,7 @@ type LogoutButtonProps = {
 
 /**
  * Logs out and clears the query cache. On a public page you stay where you
- * are; from `/account` or an `/add` page you go to `/`.
+ * are; from `/account` you go to `/`.
  */
 export function LogoutButton({ variant }: LogoutButtonProps) {
   const queryClient = useQueryClient();

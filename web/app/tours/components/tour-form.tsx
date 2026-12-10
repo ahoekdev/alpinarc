@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button/button";
@@ -34,19 +33,18 @@ const TourFormValues = z.object({
 
 type TourFormValues = z.infer<typeof TourFormValues>;
 
-export function TourForm() {
+export function TourForm({ onSuccess }: { onSuccess: () => void }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const listStages = useListStages();
 
   const createTour = useCreateTour({
     mutation: {
-      // Back to the list, which loads the new item.
+      // Refresh the list, which loads the new item, then close the dialog.
       onSuccess: async () => {
         await queryClient.invalidateQueries({
           queryKey: getListToursQueryKey(),
         });
-        router.push("/tours");
+        onSuccess();
       },
     },
   });

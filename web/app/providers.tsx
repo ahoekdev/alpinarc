@@ -20,7 +20,7 @@ import { sessionQueryKey, setSignedOut } from "@/lib/auth/session";
  * the session is gone (it expired, or the account was deleted elsewhere):
  *
  * - the session flips to signed out, so the header and the Add buttons update
- * - on a protected page (`/account`, the `/add` pages), you go to the login
+ * - on a protected page (`/account`), you go to the login
  *   page, which brings you back afterwards
  * - on a public page you stay, and the failed action shows its error
  *

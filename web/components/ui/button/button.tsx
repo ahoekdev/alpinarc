@@ -3,10 +3,13 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import styles from "./button.module.css";
 
-type Variant = "primary" | "link";
+type Variant = "primary" | "secondary" | "link";
 
 type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
-  /** `link` looks like a link, e.g. "Log out" in the header. */
+  /**
+   * `secondary` is the white version of `primary`, e.g. "Close" in a dialog.
+   * `link` looks like a link, e.g. "Log out" in the header.
+   */
   variant?: Variant;
 };
 
