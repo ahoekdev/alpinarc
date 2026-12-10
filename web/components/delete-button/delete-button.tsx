@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button/button";
-import { Dialog } from "@/components/ui/dialog/dialog";
+import {
+  Dialog,
+  DialogActions,
+  DialogClose,
+} from "@/components/ui/dialog/dialog";
 import { useToastManager } from "@/components/ui/toast/toast";
 import { problemMessage } from "@/lib/api/problem-details";
 
@@ -47,14 +51,17 @@ export function DeleteButton({
       title={dialogTitle}
     >
       {(close) => (
-        <Button
-          onClick={() => {
-            close();
-            void handleDelete();
-          }}
-        >
-          Delete
-        </Button>
+        <DialogActions>
+          <Button
+            onClick={() => {
+              close();
+              void handleDelete();
+            }}
+          >
+            Delete
+          </Button>
+          <DialogClose />
+        </DialogActions>
       )}
     </Dialog>
   );

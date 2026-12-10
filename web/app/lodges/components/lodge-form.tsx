@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form/form";
 import { Button } from "@/components/ui/button/button";
+import { DialogActions, DialogClose } from "@/components/ui/dialog/dialog";
 import { Field } from "@/components/ui/field/field";
 import { Input } from "@/components/ui/input/input";
 import { getListLodgesQueryKey, useCreateLodge } from "@/lib/api/__generated__";
@@ -64,9 +65,12 @@ export function LodgeForm({ onSuccess }: { onSuccess: () => void }) {
           {...form.register("name")}
         />
       </Field>
-      <Button type="submit" disabled={createLodge.isPending}>
-        Add lodge
-      </Button>
+      <DialogActions>
+        <Button type="submit" disabled={createLodge.isPending}>
+          Add lodge
+        </Button>
+        <DialogClose />
+      </DialogActions>
     </Form>
   );
 }
