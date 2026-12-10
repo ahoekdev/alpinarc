@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/ui/toast/toast";
 import { isProtectedPath, loginUrl } from "@/lib/auth/paths";
-import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
+import { getCurrentUser } from "@/lib/api/__generated__";
 import { errorStatus } from "@/lib/api/problem-details";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -18,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   // Renews the sliding session cookie, which only a browser request gets back.
   useEffect(() => {
-    fetch(getGetCurrentUserUrl()).catch(() => {});
+    getCurrentUser().catch(() => {});
   }, []);
 
   return (
