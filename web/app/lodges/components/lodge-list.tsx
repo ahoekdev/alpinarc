@@ -74,8 +74,9 @@ export function LodgeList() {
             )}
             {session.data?.isAdmin && (
               <DeleteButton
-                kind="Lodge"
                 name={lodge.name}
+                dialogTitle={`Delete lodge '${lodge.name}'?`}
+                successMessage={`Lodge '${lodge.name}' deleted`}
                 onDelete={() => deleteLodge.mutateAsync({ id: lodge.id })}
               />
             )}

@@ -52,8 +52,9 @@ export function StageList() {
           {session.data?.isAdmin && (
             <ListItemMeta>
               <DeleteButton
-                kind="Stage"
                 name={formatStage(stage)}
+                dialogTitle={`Delete stage '${formatStage(stage)}'?`}
+                successMessage={`Stage '${formatStage(stage)}' deleted`}
                 onDelete={() => deleteStage.mutateAsync({ id: stage.id })}
               />
             </ListItemMeta>

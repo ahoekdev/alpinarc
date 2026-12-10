@@ -64,8 +64,9 @@ export function TourDetails({ params }: TourDetailsProps) {
       <PageTitle>{getTour.data.name}</PageTitle>
       {session.data?.isAdmin && (
         <DeleteButton
-          kind="Tour"
           name={getTour.data.name}
+          dialogTitle={`Delete tour '${getTour.data.name}'?`}
+          successMessage={`Tour '${getTour.data.name}' deleted`}
           onDelete={() => deleteTour.mutateAsync({ id })}
         />
       )}

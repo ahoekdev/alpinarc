@@ -8,13 +8,20 @@ import { useToastManager } from "@/components/ui/toast/toast";
 import { problemMessage } from "@/lib/api/problem-details";
 
 type DeleteButtonProps = {
-  kind: "Lodge" | "Stage" | "Tour";
+  /** What gets deleted, for the button's accessible name: "Delete {name}". */
   name: string;
+  dialogTitle: string;
+  successMessage: string;
   onDelete: () => Promise<unknown>;
 };
 
-/** A trash button that asks to confirm, deletes `name` and toasts the result. Show it only to admins. */
-export function DeleteButton({ kind, name, onDelete }: DeleteButtonProps) {
+/** A trash button that asks to confirm, deletes and toasts the result. Show it only to admins. */
+export function DeleteButton({
+  name,
+  dialogTitle,
+  successMessage,
+  onDelete,
+}: DeleteButtonProps) {
   const toastManager = useToastManager();
   const [pending, setPending] = useState(false);
 
@@ -22,10 +29,7 @@ export function DeleteButton({ kind, name, onDelete }: DeleteButtonProps) {
     setPending(true);
     try {
       await onDelete();
-      toastManager.add({
-        title: `${kind} '${name}' deleted`,
-        type: "success",
-      });
+      toastManager.add({ title: successMessage, type: "success" });
     } catch (error) {
       toastManager.add({ title: problemMessage(error), type: "warning" });
     } finally {
@@ -40,7 +44,7 @@ export function DeleteButton({ kind, name, onDelete }: DeleteButtonProps) {
           <Trash2 aria-hidden="true" />
         </IconButton>
       }
-      title={`Delete ${kind.toLowerCase()} '${name}'?`}
+      title={dialogTitle}
     >
       {(close) => (
         <Button
