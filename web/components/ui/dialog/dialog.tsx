@@ -1,13 +1,13 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { Button } from "../button/button";
 import styles from "./dialog.module.css";
 
 type DialogProps = {
-  /** The label of the button that opens the dialog. */
-  trigger: ReactNode;
+  /** The button that opens the dialog, e.g. `<Button>Add lodge</Button>`. */
+  trigger: ReactElement;
   title: ReactNode;
   /** The content. It gets `close`, e.g. to close the dialog after a form saves. */
   children: (close: () => void) => ReactNode;
@@ -18,7 +18,7 @@ export function Dialog({ trigger, title, children }: DialogProps) {
 
   return (
     <BaseDialog.Root open={open} onOpenChange={setOpen}>
-      <BaseDialog.Trigger render={<Button />}>{trigger}</BaseDialog.Trigger>
+      <BaseDialog.Trigger render={trigger} />
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={styles.backdrop} />
         <BaseDialog.Popup className={styles.popup}>

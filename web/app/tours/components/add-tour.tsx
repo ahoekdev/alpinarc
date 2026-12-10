@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button/button";
 import { Dialog } from "@/components/ui/dialog/dialog";
 import { useSession } from "@/lib/auth/session";
 import { TourForm } from "./tour-form";
@@ -8,7 +9,7 @@ import { TourForm } from "./tour-form";
 export function AddTour() {
   const session = useSession();
   return session.data?.isAdmin ? (
-    <Dialog trigger="Add tour" title="Add tour">
+    <Dialog trigger={<Button>Add tour</Button>} title="Add tour">
       {(close) => <TourForm onSuccess={close} />}
     </Dialog>
   ) : null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button/button";
 import { Dialog } from "@/components/ui/dialog/dialog";
 import { useSession } from "@/lib/auth/session";
 import { LodgeForm } from "./lodge-form";
@@ -8,7 +9,7 @@ import { LodgeForm } from "./lodge-form";
 export function AddLodge() {
   const session = useSession();
   return session.data?.isAdmin ? (
-    <Dialog trigger="Add lodge" title="Add lodge">
+    <Dialog trigger={<Button>Add lodge</Button>} title="Add lodge">
       {(close) => <LodgeForm onSuccess={close} />}
     </Dialog>
   ) : null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button/button";
 import { Dialog } from "@/components/ui/dialog/dialog";
 import { useSession } from "@/lib/auth/session";
 import { StageForm } from "./stage-form";
@@ -8,7 +9,7 @@ import { StageForm } from "./stage-form";
 export function AddStage() {
   const session = useSession();
   return session.data?.isAdmin ? (
-    <Dialog trigger="Add stage" title="Add stage">
+    <Dialog trigger={<Button>Add stage</Button>} title="Add stage">
       {(close) => <StageForm onSuccess={close} />}
     </Dialog>
   ) : null;
