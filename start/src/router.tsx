@@ -9,8 +9,9 @@ import { routeTree } from "./routeTree.gen";
 /** A new router and query client per request on the server, so no data leaks between requests. */
 export function getRouter() {
   // A 401 means the session is gone: re-render signed out, and leave protected pages.
+  // Only in the browser, like web/: on the server the loaders catch their errors.
   async function onError(error: unknown) {
-    if (errorStatus(error) !== 401) return;
+    if (router.isServer || errorStatus(error) !== 401) return;
 
     await queryClient.invalidateQueries({
       queryKey: sessionQueryOptions.queryKey,

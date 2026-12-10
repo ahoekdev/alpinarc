@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TitledPage } from "@/components/titled-page/titled-page";
+import { LoadingState } from "@/components/ui/state/loading-state";
 import {
   getListFavoriteLodgesQueryOptions,
   getListLodgesQueryOptions,
@@ -24,6 +25,12 @@ export const Route = createFileRoute("/lodges/")({
           )
           .catch(() => {}),
     ]),
+  // Shown when loading takes over a second, like the Suspense fallback in web/.
+  pendingComponent: () => (
+    <TitledPage title="Lodges">
+      <LoadingState entityName="lodges" />
+    </TitledPage>
+  ),
   component: LodgesPage,
 });
 
