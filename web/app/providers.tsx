@@ -27,9 +27,7 @@ import { errorStatus } from "@/lib/api/problem-details";
  * - on a public page you stay, and the failed action shows its error
  */
 export function Providers({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  // The router's methods are the same on every render, so the first one does.
-  const [queryClient] = useState(() => createQueryClient(router));
+  const appQueryClient = useAppQueryClient();
 
   // The session cookie slides: only a request from the browser gets the
   // renewed cookie back, and the server reads the session itself, so ask once
@@ -39,31 +37,38 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={appQueryClient}>
       <ToastProvider>{children}</ToastProvider>
     </QueryClientProvider>
   );
 }
 
-function createQueryClient(router: ReturnType<typeof useRouter>) {
-  function onError(error: unknown) {
-    if (errorStatus(error) !== 401) return;
+/**
+ * Creates the app's query client once per mount. Not TanStack's
+ * `useQueryClient()`, which reads the client from context.
+ */
+function useAppQueryClient() {
+  const router = useRouter();
 
-    router.refresh();
-    const { pathname, search } = window.location;
-    if (isProtectedPath(pathname)) {
-      router.push(loginUrl(pathname + search));
+  // The router's methods are the same on every render, so the first one does.
+  const [queryClient] = useState(() => {
+    function onError(error: unknown) {
+      if (errorStatus(error) !== 401) return;
+
+      router.refresh();
+      const { pathname, search } = window.location;
+      if (isProtectedPath(pathname)) {
+        router.push(loginUrl(pathname + search));
+      }
     }
-  }
 
-  return new QueryClient({
-    // The server's prefetched data shouldn't be refetched right after hydration.
-    defaultOptions: { queries: { staleTime: 60_000 } },
-    queryCache: new QueryCache({
-      onError,
-    }),
-    mutationCache: new MutationCache({
-      onError,
-    }),
+    return new QueryClient({
+      // The server's prefetched data shouldn't be refetched right after hydration.
+      defaultOptions: { queries: { staleTime: 60_000 } },
+      queryCache: new QueryCache({ onError }),
+      mutationCache: new MutationCache({ onError }),
+    });
   });
+
+  return queryClient;
 }
