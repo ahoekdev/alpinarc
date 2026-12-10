@@ -4,7 +4,6 @@ using Alpinarc.Api.Lodges;
 using Alpinarc.Api.Stages;
 using Alpinarc.Api.Tours;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
