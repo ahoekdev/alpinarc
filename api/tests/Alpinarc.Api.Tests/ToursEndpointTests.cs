@@ -273,6 +273,30 @@ public class ToursEndpointTests(ApiFactory factory)
         Assert.NotEqual(first.Id, second.Id);
     }
 
+    [Fact]
+    public async Task Delete_Tour_Returns204ThenGetReturns404_AndKeepsItsStages()
+    {
+        using var client = await factory.AdminClient();
+        var stage = await TestData.CreateStage(client);
+        var tour = await TestData.CreateTour(client, stage);
+
+        var response = await client.DeleteAsync($"/tours/{tour.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/tours/{tour.Id}", TestRun.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/stages/{stage.Id}", TestRun.Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownId_Returns404()
+    {
+        using var client = await factory.AdminClient();
+
+        var response = await client.DeleteAsync($"/tours/{Guid.NewGuid()}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     private static async Task<TourResponse> PostTour(HttpClient client, string name)
     {
         var response = await client.PostAsJsonAsync("/tours", new { name, stageIds = Array.Empty<Guid>() }, TestRun.Token);

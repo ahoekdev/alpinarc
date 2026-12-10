@@ -233,6 +233,44 @@ public class StagesEndpointTests(ApiFactory factory)
         Assert.Equal(b.Id, back.FromLodge.Id);
     }
 
+    [Fact]
+    public async Task Delete_UnusedStage_Returns204ThenGetReturns404()
+    {
+        using var client = await factory.AdminClient();
+        var stage = await TestData.CreateStage(client);
+
+        var response = await client.DeleteAsync($"/stages/{stage.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/stages/{stage.Id}", TestRun.Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownId_Returns404()
+    {
+        using var client = await factory.AdminClient();
+
+        var response = await client.DeleteAsync($"/stages/{Guid.NewGuid()}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_StageUsedByTours_Returns409AndKeepsTheStage()
+    {
+        using var client = await factory.AdminClient();
+        var stage = await TestData.CreateStage(client);
+        await TestData.CreateTour(client, stage);
+        await TestData.CreateTour(client, stage);
+
+        var response = await client.DeleteAsync($"/stages/{stage.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
+        Assert.Equal("Used by 2 tours", problem?.Detail);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/stages/{stage.Id}", TestRun.Token)).StatusCode);
+    }
+
     private static Task<HttpResponseMessage> PostStage(
         HttpClient client, Guid fromLodgeId, Guid toLodgeId, int distanceMeters = 8200, int ascentMeters = 650,
         int descentMeters = 1320, int durationMinutes = 210) =>

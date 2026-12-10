@@ -1,6 +1,11 @@
 "use client";
 
-import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
+import {
+  useQuery,
+  type QueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 import {
   getCurrentUser,
   getGetCurrentUserQueryKey,
@@ -30,12 +35,29 @@ async function fetchSession({
   }
 }
 
+const subscribeToNothing = () => () => {};
+
 /**
  * The session query. `data` is the signed-in user, `null` when signed out, and
  * `undefined` until `me` first answers (show nothing auth-related then).
+ *
+ * The server renders without a session, so while the page hydrates this
+ * reports none either, even when `me` has already answered: otherwise the
+ * browser's first render wouldn't match the server's HTML. It reports the
+ * session right after hydrating. Only `data` and `isPending` are exposed,
+ * since those are what that hydration render can honestly provide.
  */
-export function useSession() {
-  return useQuery({
+export function useSession(): Pick<
+  UseQueryResult<CurrentUserResponse | null>,
+  "data" | "isPending"
+> {
+  // false on the server and while hydrating, true from then on.
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  const session = useQuery({
     queryKey: sessionQueryKey,
     queryFn: fetchSession,
     // A 4xx won't change by asking again.
@@ -44,6 +66,7 @@ export function useSession() {
       return !(status && status >= 400 && status < 500) && failureCount < 3;
     },
   });
+  return hydrated ? session : { data: undefined, isPending: true };
 }
 
 /** Marks the session as signed out, without asking the API. */

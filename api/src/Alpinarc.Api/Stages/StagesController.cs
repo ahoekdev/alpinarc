@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Alpinarc.Api.Stages;
 
@@ -95,5 +96,33 @@ public sealed class StagesController(AlpinarcDbContext db) : ControllerBase
         await db.SaveChangesAsync(cancellationToken);
 
         return CreatedAtAction(nameof(Get), new { id = stage.Id }, StageResponse.From(stage));
+    }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpDelete("{id:guid}")]
+    [EndpointName("DeleteStage")]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var deleted = await db.Stages.Where(s => s.Id == id).ExecuteDeleteAsync(cancellationToken);
+
+            return deleted == 0 ? NotFound() : NoContent();
+        }
+        // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
+        // ExecuteDeleteAsync doesn't wrap it in a DbUpdateException the way SaveChangesAsync does.
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.RestrictViolation)
+        {
+            var count = await db.Tours.CountAsync(t => t.Stages.Any(ts => ts.StageId == id), cancellationToken);
+
+            return Problem(detail: $"Used by {count} {(count == 1 ? "tour" : "tours")}", statusCode: StatusCodes.Status409Conflict);
+        }
     }
 }

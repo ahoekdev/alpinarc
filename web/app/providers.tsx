@@ -8,6 +8,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
+import { ToastProvider } from "@/components/ui/toast/toast";
 import { isProtectedPath, loginUrl } from "@/lib/auth/paths";
 import { errorStatus } from "@/lib/api/problem-details";
 import { sessionQueryKey, setSignedOut } from "@/lib/auth/session";
@@ -38,7 +39,9 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [setRedirectToLogin, router]);
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>{children}</ToastProvider>
+    </QueryClientProvider>
   );
 }
 
