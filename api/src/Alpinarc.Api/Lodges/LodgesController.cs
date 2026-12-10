@@ -93,35 +93,19 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var lodge = await db.Lodges.FindAsync([id], cancellationToken);
-
-        if (lodge is null)
-        {
-            return NotFound();
-        }
-
-        db.Remove(lodge);
-
         try
         {
-            await db.SaveChangesAsync(cancellationToken);
+            var deleted = await db.Lodges.Where(l => l.Id == id).ExecuteDeleteAsync(cancellationToken);
+
+            return deleted == 0 ? NotFound() : NoContent();
         }
         // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
-        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-        {
-            SqlState: PostgresErrorCodes.RestrictViolation,
-        })
+        // ExecuteDeleteAsync doesn't wrap it in a DbUpdateException the way SaveChangesAsync does.
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.RestrictViolation)
         {
             var count = await db.Stages.CountAsync(s => s.FromLodgeId == id || s.ToLodgeId == id, cancellationToken);
 
             return Problem(detail: $"Used by {count} {(count == 1 ? "stage" : "stages")}", statusCode: StatusCodes.Status409Conflict);
         }
-        catch (DbUpdateConcurrencyException)
-        {
-            // Another request deleted it after we loaded it.
-            return NotFound();
-        }
-
-        return NoContent();
     }
 }
