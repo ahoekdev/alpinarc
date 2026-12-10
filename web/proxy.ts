@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
 import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
 import {
-  isAdminPath,
   isProtectedPath,
   isSignedOutPath,
   loginUrl,
@@ -16,8 +15,6 @@ import {
  * - signed in, on `/login` or `/register`: on to `returnTo`, or to `/`
  * - signed out, on a protected page: to the login page, which brings you back
  *   afterwards
- * - signed in, but not an admin, on an `/add` page: a 404, so the admin pages
- *   aren't revealed
  *
  * Which pages those are is up to `protectedPaths` and `signedOutPaths` in
  * `lib/auth/paths.ts`; every other page goes straight through. The API's
@@ -42,12 +39,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(
       new URL(loginUrl(pathname + search), request.url),
     );
-  }
-  if (user && isAdminPath(pathname) && !user.isAdmin) {
-    // A path no page matches, so Next renders its not-found page with a 404.
-    return NextResponse.rewrite(new URL("/_not-found", request.url), {
-      status: 404,
-    });
   }
   return NextResponse.next();
 }
