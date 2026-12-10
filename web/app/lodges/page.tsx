@@ -31,12 +31,12 @@ async function Lodges() {
   const fetch = await cookieHeader();
   const [user] = await Promise.all([
     getCurrentUser(),
-    queryClient.prefetchQuery(getListLodgesQueryOptions({ fetch })),
+    queryClient.query(getListLodgesQueryOptions({ fetch })).catch(() => {}),
   ]);
   if (user) {
-    await queryClient.prefetchQuery(
-      getListFavoriteLodgesQueryOptions({ fetch }),
-    );
+    await queryClient
+      .query(getListFavoriteLodgesQueryOptions({ fetch }))
+      .catch(() => {});
   }
 
   return (

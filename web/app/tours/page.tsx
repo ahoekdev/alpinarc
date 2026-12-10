@@ -27,7 +27,7 @@ async function Tours() {
   const queryClient = createServerQueryClient();
   const [user] = await Promise.all([
     getCurrentUser(),
-    queryClient.prefetchQuery(getListToursQueryOptions()),
+    queryClient.query(getListToursQueryOptions()).catch(() => {}),
   ]);
 
   return (

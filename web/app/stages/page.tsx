@@ -27,7 +27,7 @@ async function Stages() {
   const queryClient = createServerQueryClient();
   const [user] = await Promise.all([
     getCurrentUser(),
-    queryClient.prefetchQuery(getListStagesQueryOptions()),
+    queryClient.query(getListStagesQueryOptions()).catch(() => {}),
   ]);
 
   return (

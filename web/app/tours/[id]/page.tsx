@@ -32,7 +32,7 @@ async function Tour({ params }: Pick<PageProps<"/tours/[id]">, "params">) {
   const queryClient = createServerQueryClient();
   const [user] = await Promise.all([
     getCurrentUser(),
-    queryClient.prefetchQuery(getGetTourQueryOptions(id)),
+    queryClient.query(getGetTourQueryOptions(id)).catch(() => {}),
   ]);
 
   return (
