@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button/button";
+import { DialogActions, DialogClose } from "@/components/ui/dialog/dialog";
 import { Field } from "@/components/ui/field/field";
 import { Form } from "@/components/ui/form/form";
 import { Input } from "@/components/ui/input/input";
@@ -151,9 +152,12 @@ export function StageForm({ onSuccess }: { onSuccess: () => void }) {
           {...form.register("durationMinutes", { valueAsNumber: true })}
         />
       </Field>
-      <Button type="submit" disabled={createStage.isPending}>
-        Add stage
-      </Button>
+      <DialogActions>
+        <Button type="submit" disabled={createStage.isPending}>
+          Add stage
+        </Button>
+        <DialogClose />
+      </DialogActions>
     </Form>
   );
 }

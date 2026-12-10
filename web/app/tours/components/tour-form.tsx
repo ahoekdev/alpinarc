@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button/button";
+import { DialogActions, DialogClose } from "@/components/ui/dialog/dialog";
 import { Field } from "@/components/ui/field/field";
 import { Form } from "@/components/ui/form/form";
 import { Input } from "@/components/ui/input/input";
@@ -139,9 +140,12 @@ export function TourForm({ onSuccess }: { onSuccess: () => void }) {
       <Button type="button" onClick={() => fieldArray.append({ stageId: "" })}>
         Add stage
       </Button>
-      <Button type="submit" disabled={createTour.isPending}>
-        Add tour
-      </Button>
+      <DialogActions>
+        <Button type="submit" disabled={createTour.isPending}>
+          Add tour
+        </Button>
+        <DialogClose />
+      </DialogActions>
     </Form>
   );
 }

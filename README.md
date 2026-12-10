@@ -35,7 +35,7 @@ just api   # http://localhost:5033
 just web   # http://localhost:3000
 ```
 
-The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens a dialog with the form. Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
+The lodges page (http://localhost:3000/lodges) lists the lodges. The stages page (http://localhost:3000/stages) does the same for stages, the hikes between two lodges. The tours page (http://localhost:3000/tours) lists the tours, which are ordered lists of stages, and links to each tour's stages and totals. Admins also see an "Add" button on each list, which opens a dialog with the form, and a trash button on each lodge and stage in the lists and on a tour's page, which deletes it after asking to confirm (a lodge used by a stage, or a stage used by a tour, can't be deleted). Locally, `admin@alpinarc.localhost` is an admin (`Auth:AdminEmails` in `appsettings.Development.json`): sign up with it at http://localhost:3000/register, confirm it through the email in Mailpit, and log in. To make another address an admin, add it to that list. The web app doesn't show health; check it on the API at `/health/live` and `/health/ready`.
 
 In development the API sends its emails (email confirmation, password reset) to Mailpit, which catches them all: read them at http://localhost:8025. The links in them point to the web app (`Web:BaseUrl`, `http://localhost:3000` in development).
 
@@ -72,7 +72,7 @@ The API has user accounts (ASP.NET Core Identity), with a session cookie rather 
 - CSRF protection is the `SameSite=Lax` cookie plus JSON-only endpoints and no GET that changes state. There are no antiforgery tokens.
 - The Data Protection keys, which sign the cookies and the emailed codes, are stored in Postgres (`data_protection_keys`), so a deploy doesn't sign everyone out or break the links still in inboxes.
 
-- Only admins can add lodges, stages and tours: those POST endpoints need the `Admin` role (401 when signed out, 403 for other users). Reading stays open to everyone.
+- Only admins can add and delete lodges, stages and tours: those POST and DELETE endpoints need the `Admin` role (401 when signed out, 403 for other users). Reading stays open to everyone.
 
 In the web app, people sign up (`/register`), confirm their address from the emailed link (`/confirm-email`), log in (`/login`), reset a forgotten password (`/forgot-password`, `/reset-password`), and log out or delete their account (`/account`).
 

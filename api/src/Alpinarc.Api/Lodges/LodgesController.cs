@@ -80,4 +80,32 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
 
         return CreatedAtAction(nameof(Get), new { id = lodge.Id }, LodgeResponse.From(lodge));
     }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpDelete("{id:guid}")]
+    [EndpointName("DeleteLodge")]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var deleted = await db.Lodges.Where(l => l.Id == id).ExecuteDeleteAsync(cancellationToken);
+
+            return deleted == 0 ? NotFound() : NoContent();
+        }
+        // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
+        // ExecuteDeleteAsync doesn't wrap it in a DbUpdateException the way SaveChangesAsync does.
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.RestrictViolation)
+        {
+            var count = await db.Stages.CountAsync(s => s.FromLodgeId == id || s.ToLodgeId == id, cancellationToken);
+
+            return Problem(detail: $"Used by {count} {(count == 1 ? "stage" : "stages")}", statusCode: StatusCodes.Status409Conflict);
+        }
+    }
 }

@@ -93,4 +93,21 @@ public sealed class ToursController(AlpinarcDbContext db) : ControllerBase
 
         return CreatedAtAction(nameof(Get), new { id = tour.Id }, TourResponse.From(tour));
     }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpDelete("{id:guid}")]
+    [EndpointName("DeleteTour")]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        // The tour's stages go with it: the foreign key cascades in the database.
+        var deleted = await db.Tours.Where(t => t.Id == id).ExecuteDeleteAsync(cancellationToken);
+
+        return deleted == 0 ? NotFound() : NoContent();
+    }
 }
