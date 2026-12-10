@@ -8,17 +8,15 @@ export type CurrentUser = CurrentUserResponse | null | undefined;
 
 /**
  * `GET /account/me` on the API, over the private network, with the browser's
- * cookie. `null` when signed out; `undefined` when the API can't answer, in
- * which case the page renders and the API decides on each request.
+ * cookie if it has one. Always asks, even without a cookie, so an unreachable
+ * API shows. `null` when signed out (401); `undefined` when the API can't
+ * answer, in which case the page renders and the API decides on each request.
  */
 export async function fetchCurrentUser(
   cookie: string | null,
 ): Promise<CurrentUser> {
-  if (!cookie) {
-    return null;
-  }
   try {
-    return await getCurrentUserFromApi({ headers: { cookie } });
+    return await getCurrentUserFromApi(cookie ? { headers: { cookie } } : {});
   } catch (error) {
     return errorStatus(error) === 401 ? null : undefined;
   }

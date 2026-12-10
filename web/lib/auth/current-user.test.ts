@@ -10,9 +10,16 @@ vi.stubGlobal("fetch", fetchMock);
 afterEach(() => fetchMock.mockReset());
 
 describe("fetchCurrentUser", () => {
-  it("returns null without a cookie", async () => {
+  it("asks the API without a cookie header when there is no cookie", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
     expect(await fetchCurrentUser(null)).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    const [, init] = fetchMock.mock.calls[0];
+    expect(new Headers(init.headers).has("cookie")).toBe(false);
+  });
+
+  it("returns undefined without a cookie when the API is unreachable", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    expect(await fetchCurrentUser(null)).toBeUndefined();
   });
 
   it("returns the user and forwards the cookie", async () => {
