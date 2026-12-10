@@ -10,10 +10,13 @@ import {
   ListItemMeta,
 } from "@/components/ui/list/list";
 import { LoadingState } from "@/components/ui/state/loading-state";
+import { DeleteButton } from "@/components/delete-button/delete-button";
 import { FavoriteButton } from "@/components/favorite-button/favorite-button";
 import {
   getListFavoriteLodgesQueryKey,
+  getListLodgesQueryKey,
   useAddFavoriteLodge,
+  useDeleteLodge,
   useListFavoriteLodges,
   useListLodges,
   useRemoveFavoriteLodge,
@@ -25,6 +28,13 @@ const entityName = "lodges";
 export function LodgeList() {
   const listLodges = useListLodges();
   const session = useSession();
+  const queryClient = useQueryClient();
+  const deleteLodge = useDeleteLodge({
+    mutation: {
+      onSuccess: () =>
+        queryClient.invalidateQueries({ queryKey: getListLodgesQueryKey() }),
+    },
+  });
   // Only signed in and with lodges to show; the list works without the IDs:
   // hearts show once they have loaded.
   const listFavoriteLodges = useListFavoriteLodges({
@@ -62,6 +72,11 @@ export function LodgeList() {
                 pressed={listFavoriteLodges.data.has(lodge.id)}
               />
             )}
+            <DeleteButton
+              kind="Lodge"
+              name={lodge.name}
+              onDelete={() => deleteLodge.mutateAsync({ id: lodge.id })}
+            />
           </ListItemMeta>
         </ListItem>
       ))}
