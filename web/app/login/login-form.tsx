@@ -43,6 +43,7 @@ export function LoginForm() {
         router.replace(
           safeReturnTo(searchParams.get("returnTo"), window.location.origin),
         );
+        router.refresh();
       },
     },
   });

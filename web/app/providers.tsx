@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
   MutationCache,
   QueryCache,
@@ -20,7 +21,8 @@ import { sessionQueryKey, setSignedOut } from "@/lib/auth/session";
  * It holds the one global 401 handler. A 401 from any query or mutation means
  * the session is gone (it expired, or the account was deleted elsewhere):
  *
- * - the session flips to signed out, so the header and the Add buttons update
+ * - the session flips to signed out, and the server components refresh, so the
+ *   header and the Add buttons update
  * - on a protected page (`/account`), you go to the login
  *   page, which brings you back afterwards
  * - on a public page you stay, and the failed action shows its error
@@ -30,13 +32,12 @@ import { sessionQueryKey, setSignedOut } from "@/lib/auth/session";
  */
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [{ queryClient, setRedirectToLogin }] = useState(createQueryClient);
+  const [{ queryClient, setRouter }] = useState(createQueryClient);
 
-  // The client outlives renders, so the redirect, which needs the router, is
-  // handed to it from an effect.
+  // The client outlives renders, so the router is handed to it from an effect.
   useEffect(() => {
-    setRedirectToLogin((path) => router.push(loginUrl(path)));
-  }, [setRedirectToLogin, router]);
+    setRouter(router);
+  }, [setRouter, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -46,20 +47,23 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 
 function createQueryClient() {
-  let redirectToLogin: (path: string) => void = () => {};
+  let router: AppRouterInstance | undefined;
 
   function onError(error: unknown, queryKey?: readonly unknown[]) {
     if (errorStatus(error) !== 401) return;
     if (queryKey?.[0] === sessionQueryKey[0]) return;
 
     setSignedOut(queryClient);
+    router?.refresh();
     const { pathname, search } = window.location;
     if (isProtectedPath(pathname)) {
-      redirectToLogin(pathname + search);
+      router?.push(loginUrl(pathname + search));
     }
   }
 
   const queryClient: QueryClient = new QueryClient({
+    // The server's prefetched data shouldn't be refetched right after hydration.
+    defaultOptions: { queries: { staleTime: 60_000 } },
     queryCache: new QueryCache({
       onError: (error, query) => onError(error, query.queryKey),
     }),
@@ -70,8 +74,8 @@ function createQueryClient() {
 
   return {
     queryClient,
-    setRedirectToLogin: (redirect: (path: string) => void) => {
-      redirectToLogin = redirect;
+    setRouter: (appRouter: AppRouterInstance) => {
+      router = appRouter;
     },
   };
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container/container";
 import { AuthNav } from "./auth-nav";
@@ -14,7 +15,9 @@ export function SiteHeader() {
             <Link href="/stages">Stages</Link>
             <Link href="/tours">Tours</Link>
           </nav>
-          <AuthNav />
+          <Suspense>
+            <AuthNav />
+          </Suspense>
         </div>
       </Container>
     </header>

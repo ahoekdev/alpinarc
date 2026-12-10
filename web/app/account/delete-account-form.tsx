@@ -31,6 +31,7 @@ export function DeleteAccountForm() {
     mutation: {
       onSuccess: async () => {
         router.push("/");
+        router.refresh();
         await clearSession(queryClient);
       },
     },

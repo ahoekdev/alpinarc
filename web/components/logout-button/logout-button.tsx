@@ -24,6 +24,7 @@ export function LogoutButton({ variant }: LogoutButtonProps) {
         if (isProtectedPath(window.location.pathname)) {
           router.push("/");
         }
+        router.refresh();
         await clearSession(queryClient);
       },
     },
