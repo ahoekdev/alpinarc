@@ -75,3 +75,7 @@ check-web:
     npm run typecheck
     npm test
     npm run build
+
+# Run the TanStack Start trial on http://localhost:3001 (local only, see start/README.md)
+start:
+    npm --prefix start run dev
