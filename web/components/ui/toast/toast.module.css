@@ -13,6 +13,7 @@
 }
 
 .toast {
+  max-width: 100%;
   pointer-events: auto;
   display: flex;
   align-items: flex-start;
@@ -49,13 +50,17 @@
   }
 }
 
-/* An <h2>, but body-sized, and cut off with "…" after two lines. */
+/* Lets the title shrink below its text's width, so it can be cut off. */
+.text {
+  min-width: 0;
+}
+
+/* An <h2>, but body-sized, on one line, cut off with "…". */
 .title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow: hidden;
   margin: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: inherit;
   font-weight: bold;
 }

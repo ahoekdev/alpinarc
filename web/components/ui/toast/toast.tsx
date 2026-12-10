@@ -34,7 +34,7 @@ function ToastList() {
 
   return toastManager.toasts.map((toast) => (
     <Toast.Root key={toast.id} toast={toast} className={styles.toast}>
-      <div>
+      <div className={styles.text}>
         <Toast.Title className={styles.title} />
         <Toast.Description className={styles.description} />
       </div>
