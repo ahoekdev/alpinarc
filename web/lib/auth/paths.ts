@@ -1,12 +1,9 @@
-/** The admin-only pages. `proxy.ts` answers them with a 404 for other users. */
-export const adminPaths = ["/lodges/add", "/stages/add", "/tours/add"] as const;
-
 /**
  * The pages only signed-in users can open. `proxy.ts` guards them on the
  * server, and the global 401 handler in `app/providers.tsx` sends you to the
  * login page from them.
  */
-export const protectedPaths = ["/account", ...adminPaths] as const;
+export const protectedPaths = ["/account"] as const;
 
 /**
  * The pages for signed-out users. `proxy.ts` sends a signed-in user on to
@@ -16,10 +13,6 @@ export const signedOutPaths = ["/login", "/register"] as const;
 
 export function isProtectedPath(pathname: string): boolean {
   return (protectedPaths as readonly string[]).includes(pathname);
-}
-
-export function isAdminPath(pathname: string): boolean {
-  return (adminPaths as readonly string[]).includes(pathname);
 }
 
 export function isSignedOutPath(pathname: string): boolean {

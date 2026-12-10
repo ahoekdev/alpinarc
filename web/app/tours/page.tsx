@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminAddLink } from "@/components/admin-add-link/admin-add-link";
+import { AddTour } from "./components/add-tour";
 import { Container } from "@/components/ui/container/container";
 import { Page } from "@/components/ui/page/page";
 import { PageTitle } from "@/components/ui/page-title/page-title";
@@ -16,7 +16,7 @@ export default function ToursPage() {
       <Container>
         <Stack>
           <PageTitle>Tours</PageTitle>
-          <AdminAddLink href="/tours/add">Add tour</AdminAddLink>
+          <AddTour />
           <TourList />
         </Stack>
       </Container>

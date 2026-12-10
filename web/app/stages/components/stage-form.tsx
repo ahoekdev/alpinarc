@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button/button";
 import { Field } from "@/components/ui/field/field";
@@ -37,19 +36,18 @@ const fields = [
   "durationMinutes",
 ] as const satisfies readonly (keyof CreateStageRequest)[];
 
-export function StageForm() {
+export function StageForm({ onSuccess }: { onSuccess: () => void }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const listLodges = useListLodges();
 
   const createStage = useCreateStage({
     mutation: {
-      // Back to the list, which loads the new item.
+      // Refresh the list, which loads the new item, then close the dialog.
       onSuccess: async () => {
         await queryClient.invalidateQueries({
           queryKey: getListStagesQueryKey(),
         });
-        router.push("/stages");
+        onSuccess();
       },
     },
   });
