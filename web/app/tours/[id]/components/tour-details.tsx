@@ -19,6 +19,7 @@ import {
   useDeleteTour,
   useGetTour,
 } from "@/lib/api/__generated__";
+import { useSession } from "@/lib/auth/session";
 import { formatNumbers, formatStageRoute } from "@/lib/format";
 
 type TourDetailsProps = {
@@ -32,6 +33,7 @@ export function TourDetails({ params }: TourDetailsProps) {
     query: { retry: (count, error) => error.status !== 404 && count < 3 },
   });
 
+  const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
   const deleteTour = useDeleteTour({
@@ -60,11 +62,13 @@ export function TourDetails({ params }: TourDetailsProps) {
   return (
     <Stack>
       <PageTitle>{getTour.data.name}</PageTitle>
-      <DeleteButton
-        kind="Tour"
-        name={getTour.data.name}
-        onDelete={() => deleteTour.mutateAsync({ id })}
-      />
+      {session.data?.isAdmin && (
+        <DeleteButton
+          kind="Tour"
+          name={getTour.data.name}
+          onDelete={() => deleteTour.mutateAsync({ id })}
+        />
+      )}
       {getTour.data.description && <p>{getTour.data.description}</p>}
       {getTour.data.stages.length === 0 ? (
         <p>No stages yet.</p>

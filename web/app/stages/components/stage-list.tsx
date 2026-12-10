@@ -16,12 +16,14 @@ import {
   useDeleteStage,
   useListStages,
 } from "@/lib/api/__generated__";
+import { useSession } from "@/lib/auth/session";
 import { formatStage } from "@/lib/format";
 
 const entityName = "stages";
 
 export function StageList() {
   const listStages = useListStages();
+  const session = useSession();
   const queryClient = useQueryClient();
   const deleteStage = useDeleteStage({
     mutation: {
@@ -47,13 +49,15 @@ export function StageList() {
       {listStages.data.map((stage) => (
         <ListItem key={stage.id}>
           <ListItemContent>{formatStage(stage)}</ListItemContent>
-          <ListItemMeta>
-            <DeleteButton
-              kind="Stage"
-              name={formatStage(stage)}
-              onDelete={() => deleteStage.mutateAsync({ id: stage.id })}
-            />
-          </ListItemMeta>
+          {session.data?.isAdmin && (
+            <ListItemMeta>
+              <DeleteButton
+                kind="Stage"
+                name={formatStage(stage)}
+                onDelete={() => deleteStage.mutateAsync({ id: stage.id })}
+              />
+            </ListItemMeta>
+          )}
         </ListItem>
       ))}
     </List>

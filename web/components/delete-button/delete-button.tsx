@@ -6,7 +6,6 @@ import { Button, IconButton } from "@/components/ui/button/button";
 import { Dialog } from "@/components/ui/dialog/dialog";
 import { useToastManager } from "@/components/ui/toast/toast";
 import { problemMessage } from "@/lib/api/problem-details";
-import { useSession } from "@/lib/auth/session";
 
 type DeleteButtonProps = {
   kind: "Lodge" | "Stage" | "Tour";
@@ -14,13 +13,10 @@ type DeleteButtonProps = {
   onDelete: () => Promise<unknown>;
 };
 
-/** A trash button that asks to confirm, deletes `name` and toasts the result, only for admins. */
+/** A trash button that asks to confirm, deletes `name` and toasts the result. Show it only to admins. */
 export function DeleteButton({ kind, name, onDelete }: DeleteButtonProps) {
-  const session = useSession();
   const toastManager = useToastManager();
   const [pending, setPending] = useState(false);
-
-  if (!session.data?.isAdmin) return null;
 
   async function handleDelete() {
     setPending(true);

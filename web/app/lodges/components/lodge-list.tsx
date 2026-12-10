@@ -72,11 +72,13 @@ export function LodgeList() {
                 pressed={listFavoriteLodges.data.has(lodge.id)}
               />
             )}
-            <DeleteButton
-              kind="Lodge"
-              name={lodge.name}
-              onDelete={() => deleteLodge.mutateAsync({ id: lodge.id })}
-            />
+            {session.data?.isAdmin && (
+              <DeleteButton
+                kind="Lodge"
+                name={lodge.name}
+                onDelete={() => deleteLodge.mutateAsync({ id: lodge.id })}
+              />
+            )}
           </ListItemMeta>
         </ListItem>
       ))}
