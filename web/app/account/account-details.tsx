@@ -1,5 +1,3 @@
-"use client";
-
 import { LogoutButton } from "@/components/logout-button/logout-button";
 import { DeleteAccountForm } from "./delete-account-form";
 

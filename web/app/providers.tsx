@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
   MutationCache,
   QueryCache,
@@ -46,8 +45,10 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 }
 
+type Router = ReturnType<typeof useRouter>;
+
 function createQueryClient() {
-  let router: AppRouterInstance | undefined;
+  let router: Router | undefined;
 
   function onError(error: unknown, queryKey?: readonly unknown[]) {
     if (errorStatus(error) !== 401) return;
@@ -74,7 +75,7 @@ function createQueryClient() {
 
   return {
     queryClient,
-    setRouter: (appRouter: AppRouterInstance) => {
+    setRouter: (appRouter: Router) => {
       router = appRouter;
     },
   };
