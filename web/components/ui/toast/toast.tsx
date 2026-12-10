@@ -1,0 +1,45 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Toast } from "@base-ui/react/toast";
+import styles from "./toast.module.css";
+
+/** Adds toasts: `toastManager.add({ title })`. */
+export const useToastManager = Toast.useToastManager;
+
+/**
+ * Shows toasts at the bottom right of the screen. Mount it once, then call
+ * `useToastManager` anywhere below it.
+ *
+ * @example
+ * const toastManager = useToastManager();
+ * toastManager.add({ title: "Lodge deleted" });
+ */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  return (
+    <Toast.Provider>
+      {children}
+      <Toast.Portal>
+        <Toast.Viewport className={styles.viewport}>
+          <ToastList />
+        </Toast.Viewport>
+      </Toast.Portal>
+    </Toast.Provider>
+  );
+}
+
+function ToastList() {
+  const toastManager = useToastManager();
+
+  return toastManager.toasts.map((toast) => (
+    <Toast.Root key={toast.id} toast={toast} className={styles.toast}>
+      <div>
+        <Toast.Title className={styles.title} />
+        <Toast.Description className={styles.description} />
+      </div>
+      <Toast.Close className={styles.close} aria-label="Close">
+        ×
+      </Toast.Close>
+    </Toast.Root>
+  ));
+}
