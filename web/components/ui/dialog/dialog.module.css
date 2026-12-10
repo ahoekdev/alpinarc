@@ -18,3 +18,29 @@
   border-radius: var(--radius);
   background-color: var(--color-background);
 }
+
+/* Base UI sets these on the first frame after opening and while closing, and
+   waits for the transition before it removes the dialog. */
+.backdrop[data-starting-style],
+.backdrop[data-ending-style],
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop {
+    transition: opacity 150ms;
+  }
+
+  .popup {
+    transition:
+      opacity 150ms,
+      transform 150ms;
+  }
+}
