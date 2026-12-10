@@ -28,12 +28,13 @@ export default function LodgesPage() {
 
 async function Lodges() {
   const queryClient = createServerQueryClient();
-  const fetch = await cookieHeader();
   const [user] = await Promise.all([
     getCurrentUser(),
-    queryClient.query(getListLodgesQueryOptions({ fetch })).catch(() => {}),
+    queryClient.query(getListLodgesQueryOptions()).catch(() => {}),
   ]);
   if (user) {
+    // Favorites are per user, so this call needs the browser's cookie.
+    const fetch = await cookieHeader();
     await queryClient
       .query(getListFavoriteLodgesQueryOptions({ fetch }))
       .catch(() => {});
