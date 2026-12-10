@@ -67,6 +67,7 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
         {
             await db.SaveChangesAsync(cancellationToken);
         }
+        // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
@@ -79,5 +80,44 @@ public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
         }
 
         return CreatedAtAction(nameof(Get), new { id = lodge.Id }, LodgeResponse.From(lodge));
+    }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpDelete("{id:guid}")]
+    [EndpointName("DeleteLodge")]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var lodge = await db.Lodges.FindAsync([id], cancellationToken);
+
+        if (lodge is null)
+        {
+            return NotFound();
+        }
+
+        db.Remove(lodge);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        // The foreign keys are ON DELETE RESTRICT, which Postgres reports as restrict_violation.
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.RestrictViolation,
+        })
+        {
+            var count = await db.Stages.CountAsync(s => s.FromLodgeId == id || s.ToLodgeId == id, cancellationToken);
+
+            return Problem(detail: $"Used by {count} stages", statusCode: StatusCodes.Status409Conflict);
+        }
+
+        return NoContent();
     }
 }

@@ -5,7 +5,7 @@ using Alpinarc.Api.Stages;
 
 namespace Alpinarc.Api.Tests;
 
-// Only admins may add lodges, stages and tours. Authorization runs before model validation,
+// Only admins may add and delete lodges, stages and tours. Authorization runs before model validation,
 // so the 401 and 403 cases don't need a valid body.
 [Collection(ApiCollection.Name)]
 public class WriteAuthorizationTests(ApiFactory factory)
@@ -31,6 +31,29 @@ public class WriteAuthorizationTests(ApiFactory factory)
         using var client = session.Client;
 
         var response = await client.PostAsJsonAsync(path, new { }, TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(WritePaths))]
+    public async Task Delete_WhenSignedOut_Returns401(string path)
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.DeleteAsync($"{path}/{Guid.NewGuid()}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(WritePaths))]
+    public async Task Delete_AsRegularUser_Returns403(string path)
+    {
+        var session = await factory.SignedIn();
+        using var client = session.Client;
+
+        var response = await client.DeleteAsync($"{path}/{Guid.NewGuid()}", TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

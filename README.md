@@ -72,7 +72,7 @@ The API has user accounts (ASP.NET Core Identity), with a session cookie rather 
 - CSRF protection is the `SameSite=Lax` cookie plus JSON-only endpoints and no GET that changes state. There are no antiforgery tokens.
 - The Data Protection keys, which sign the cookies and the emailed codes, are stored in Postgres (`data_protection_keys`), so a deploy doesn't sign everyone out or break the links still in inboxes.
 
-- Only admins can add lodges, stages and tours: those POST endpoints need the `Admin` role (401 when signed out, 403 for other users). Reading stays open to everyone.
+- Only admins can add and delete lodges, stages and tours: those POST and DELETE endpoints need the `Admin` role (401 when signed out, 403 for other users). Reading stays open to everyone.
 
 In the web app, people sign up (`/register`), confirm their address from the emailed link (`/confirm-email`), log in (`/login`), reset a forgotten password (`/forgot-password`, `/reset-password`), and log out or delete their account (`/account`).
 

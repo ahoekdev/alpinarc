@@ -179,4 +179,54 @@ public class LodgesEndpointTests(ApiFactory factory)
         Assert.True(zermattIndex >= 0 && aiguilleIndex >= 0, "Both created lodges should be listed");
         Assert.True(aiguilleIndex < zermattIndex, "Lodges should be sorted by name");
     }
+
+    [Fact]
+    public async Task Delete_UnusedLodge_Returns204ThenGetReturns404()
+    {
+        using var client = await factory.AdminClient();
+        var lodge = await TestData.CreateLodge(client);
+
+        var response = await client.DeleteAsync($"/lodges/{lodge.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/lodges/{lodge.Id}", TestRun.Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownId_Returns404()
+    {
+        using var client = await factory.AdminClient();
+
+        var response = await client.DeleteAsync($"/lodges/{Guid.NewGuid()}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_LodgeUsedByAStage_Returns409AndKeepsTheLodge()
+    {
+        using var client = await factory.AdminClient();
+        var stage = await TestData.CreateStage(client);
+
+        var response = await client.DeleteAsync($"/lodges/{stage.FromLodge.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
+        Assert.Equal("Used by 1 stages", problem?.Detail);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/lodges/{stage.FromLodge.Id}", TestRun.Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_FavoritedLodge_Returns204()
+    {
+        using var admin = await factory.AdminClient();
+        var lodge = await TestData.CreateLodge(admin);
+        var (client, _) = await factory.SignedIn();
+        using var _ = client;
+        await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
+
+        var response = await admin.DeleteAsync($"/lodges/{lodge.Id}", TestRun.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
 }
