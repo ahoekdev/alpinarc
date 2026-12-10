@@ -215,7 +215,7 @@ public class LodgesEndpointTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
-        Assert.Equal("Used by 1 stages", problem?.Detail);
+        Assert.Equal("Used by 1 stage", problem?.Detail);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/lodges/{lodge.Id}", TestRun.Token)).StatusCode);
     }
 

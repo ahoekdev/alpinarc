@@ -256,17 +256,18 @@ public class StagesEndpointTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Delete_StageUsedByATour_Returns409AndKeepsTheStage()
+    public async Task Delete_StageUsedByTours_Returns409AndKeepsTheStage()
     {
         using var client = await factory.AdminClient();
         var stage = await TestData.CreateStage(client);
+        await TestData.CreateTour(client, stage);
         await TestData.CreateTour(client, stage);
 
         var response = await client.DeleteAsync($"/stages/{stage.Id}", TestRun.Token);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestRun.Token);
-        Assert.Equal("Used by 1 tours", problem?.Detail);
+        Assert.Equal("Used by 2 tours", problem?.Detail);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/stages/{stage.Id}", TestRun.Token)).StatusCode);
     }
 

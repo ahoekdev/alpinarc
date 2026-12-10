@@ -131,7 +131,12 @@ public sealed class StagesController(AlpinarcDbContext db) : ControllerBase
         {
             var count = await db.Tours.CountAsync(t => t.Stages.Any(ts => ts.StageId == id), cancellationToken);
 
-            return Problem(detail: $"Used by {count} tours", statusCode: StatusCodes.Status409Conflict);
+            return Problem(detail: $"Used by {count} {(count == 1 ? "tour" : "tours")}", statusCode: StatusCodes.Status409Conflict);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request deleted it after we loaded it.
+            return NotFound();
         }
 
         return NoContent();
