@@ -16,7 +16,7 @@ namespace Alpinarc.Api.Lodges;
 [ApiController]
 [Route("lodges")]
 [Produces("application/json")]
-public class LodgesController(AlpinarcDbContext db) : ControllerBase
+public sealed class LodgesController(AlpinarcDbContext db) : ControllerBase
 {
     [HttpGet]
     [EndpointName("ListLodges")]
@@ -41,12 +41,7 @@ public class LodgesController(AlpinarcDbContext db) : ControllerBase
             .Select(LodgeResponse.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (lodge is null)
-        {
-            return NotFound();
-        }
-
-        return lodge;
+        return lodge is null ? NotFound() : lodge;
     }
 
     [Authorize(Roles = Roles.Admin)]

@@ -3,8 +3,20 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Alpinarc.Api.Stages;
 
-public class StageConfiguration : IEntityTypeConfiguration<Stage>
+public sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
 {
+    public const int MinDistanceMeters = 1;
+
+    public const int MaxDistanceMeters = 100_000;
+
+    public const int MinElevationMeters = 0;
+
+    public const int MaxElevationMeters = 10_000;
+
+    public const int MinDurationMinutes = 1;
+
+    public const int MaxDurationMinutes = 24 * 60;
+
     public void Configure(EntityTypeBuilder<Stage> builder)
     {
         builder.Property(s => s.Id).HasDefaultValueSql("uuidv7()");
@@ -25,13 +37,13 @@ public class StageConfiguration : IEntityTypeConfiguration<Stage>
         {
             table.HasCheckConstraint("ck_stages_different_lodges", "from_lodge_id <> to_lodge_id");
             table.HasCheckConstraint("ck_stages_distance_meters",
-                $"distance_meters BETWEEN {StageLimits.MinDistanceMeters} AND {StageLimits.MaxDistanceMeters}");
+                $"distance_meters BETWEEN {MinDistanceMeters} AND {MaxDistanceMeters}");
             table.HasCheckConstraint("ck_stages_ascent_meters",
-                $"ascent_meters BETWEEN {StageLimits.MinElevationMeters} AND {StageLimits.MaxElevationMeters}");
+                $"ascent_meters BETWEEN {MinElevationMeters} AND {MaxElevationMeters}");
             table.HasCheckConstraint("ck_stages_descent_meters",
-                $"descent_meters BETWEEN {StageLimits.MinElevationMeters} AND {StageLimits.MaxElevationMeters}");
+                $"descent_meters BETWEEN {MinElevationMeters} AND {MaxElevationMeters}");
             table.HasCheckConstraint("ck_stages_duration_minutes",
-                $"duration_minutes BETWEEN {StageLimits.MinDurationMinutes} AND {StageLimits.MaxDurationMinutes}");
+                $"duration_minutes BETWEEN {MinDurationMinutes} AND {MaxDurationMinutes}");
         });
     }
 }

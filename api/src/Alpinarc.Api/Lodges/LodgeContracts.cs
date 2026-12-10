@@ -15,7 +15,7 @@ public sealed class CreateLodgeRequest
     // trimmed name and "  Foo  " is stored as "Foo".
     [Required]
     [MinLength(1)]
-    [MaxLength(200)]
+    [MaxLength(LodgeConfiguration.NameMaxLength)]
     public required string Name { get; init => field = value?.Trim()!; }
 }
 
@@ -25,12 +25,11 @@ public sealed record LodgeResponse(Guid Id, string Name, DateTimeOffset CreatedA
     public static readonly Expression<Func<Lodge, LodgeResponse>> Projection =
         lodge => new LodgeResponse(lodge.Id, lodge.Name, lodge.CreatedAt);
 
+    private static readonly Func<Lodge, LodgeResponse> _compiled = Projection.Compile();
+
     /// <summary>For an entity that is already loaded, such as one just saved.</summary>
-    public static LodgeResponse From(Lodge lodge) => new(lodge.Id, lodge.Name, lodge.CreatedAt);
+    public static LodgeResponse From(Lodge lodge) => _compiled(lodge);
 }
 
 /// <summary>A lodge as part of another response, such as the start or end of a stage.</summary>
-public sealed record LodgeSummary(Guid Id, string Name)
-{
-    public static LodgeSummary From(Lodge lodge) => new(lodge.Id, lodge.Name);
-}
+public sealed record LodgeSummary(Guid Id, string Name);

@@ -6,7 +6,6 @@ namespace Alpinarc.Api.Tests;
 public class HealthEndpointTests(ApiFactory factory)
 {
     [Theory]
-    [InlineData("/health")]
     [InlineData("/health/live")]
     [InlineData("/health/ready")]
     public async Task Health_ReturnsHealthy(string path)
@@ -20,7 +19,6 @@ public class HealthEndpointTests(ApiFactory factory)
     }
 
     [Theory]
-    [InlineData("/health", HttpStatusCode.OK, "Healthy")]
     [InlineData("/health/live", HttpStatusCode.OK, "Healthy")]
     [InlineData("/health/ready", HttpStatusCode.ServiceUnavailable, "Unhealthy")]
     public async Task Health_WhenDatabaseIsUnreachable_OnlyReadyIsUnhealthy(
@@ -28,7 +26,7 @@ public class HealthEndpointTests(ApiFactory factory)
     {
         // Nothing listens on port 1, so connecting to the database fails right away.
         using var unreachableDb = factory.WithWebHostBuilder(builder => builder.UseSetting(
-            "ConnectionStrings:Alpinarc", "Host=localhost;Port=1;Database=x;Username=x;Password=x"));
+            "ConnectionStrings:Alpinarc", TestData.UnreachableDatabase));
         using var client = unreachableDb.CreateClient();
 
         var response = await client.GetAsync(path, TestRun.Token);

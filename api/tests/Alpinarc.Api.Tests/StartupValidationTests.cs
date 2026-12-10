@@ -12,8 +12,8 @@ public class StartupValidationTests(ApiFactory factory)
         using var misconfigured = factory.WithWebHostBuilder(builder =>
             builder.UseSetting("ConnectionStrings:Alpinarc", ""));
 
-        var exception = Assert.Throws<OptionsValidationException>(() => misconfigured.CreateClient());
-        Assert.Contains("Alpinarc", exception.Message);
+        var exception = Assert.Throws<OptionsValidationException>(misconfigured.CreateClient);
+        Assert.Contains("Alpinarc", exception.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -27,7 +27,7 @@ public class StartupValidationTests(ApiFactory factory)
     {
         using var misconfigured = factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));
 
-        var exception = Assert.Throws<OptionsValidationException>(() => misconfigured.CreateClient());
+        var exception = Assert.Throws<OptionsValidationException>(misconfigured.CreateClient);
         Assert.Contains(expectedInMessage, exception.Message, StringComparison.Ordinal);
     }
 }

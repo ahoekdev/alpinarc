@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Alpinarc.Api.Tours;
 
-public class TourConfiguration : IEntityTypeConfiguration<Tour>
+public sealed class TourConfiguration : IEntityTypeConfiguration<Tour>
 {
     public const int NameMaxLength = 200;
 
     public const int DescriptionMaxLength = 2000;
+
+    public const int MaxStages = 50;
 
     public void Configure(EntityTypeBuilder<Tour> builder)
     {
@@ -19,7 +21,7 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
     }
 }
 
-public class TourStageConfiguration : IEntityTypeConfiguration<TourStage>
+public sealed class TourStageConfiguration : IEntityTypeConfiguration<TourStage>
 {
     public void Configure(EntityTypeBuilder<TourStage> builder)
     {

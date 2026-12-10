@@ -22,10 +22,9 @@ public static class HealthCheckExtensions
         public IEndpointRouteBuilder MapApiHealthChecks()
         {
             // Liveness: is the process running? Runs no checks, so a database outage doesn't
-            // make the platform restart the API. /health is kept as an alias for existing callers.
+            // make the platform restart the API.
             var liveness = new HealthCheckOptions { Predicate = _ => false };
             endpoints.MapHealthChecks("/health/live", liveness);
-            endpoints.MapHealthChecks("/health", liveness);
 
             // Readiness: can it serve traffic? Includes the database check.
             endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions

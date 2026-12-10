@@ -104,11 +104,45 @@ public class LodgeFavoritesEndpointTests(ApiFactory factory)
         using var _ = client;
         await client.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
 
-        var delete = await client.PostAsJsonAsync("/account/delete", new { password = Accounts.Password }, TestRun.Token);
+        var delete = await client.PostAsJsonAsync("/account/delete", new { password = TestAccounts.Password }, TestRun.Token);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AlpinarcDbContext>();
         Assert.False(await db.LodgeFavorites.AnyAsync(f => f.LodgeId == lodge.Id, TestRun.Token));
+    }
+
+    [Fact]
+    public async Task Delete_OnlyRemovesTheCallersFavorite()
+    {
+        using var admin = await factory.AdminClient();
+        var lodge = await TestData.CreateLodge(admin);
+        var (a, _) = await factory.SignedIn();
+        using var _a = a;
+        var (b, _) = await factory.SignedIn();
+        using var _b = b;
+        await a.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
+        await b.PutAsync($"/favorites/lodges/{lodge.Id}", null, TestRun.Token);
+
+        await b.DeleteAsync($"/favorites/lodges/{lodge.Id}", TestRun.Token);
+
+        Assert.Equal([lodge.Id], (await a.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
+        Assert.Empty((await b.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
+    }
+
+    [Fact]
+    public async Task List_IsInTheOrderTheyWereAdded()
+    {
+        using var admin = await factory.AdminClient();
+        var first = await TestData.CreateLodge(admin);
+        var second = await TestData.CreateLodge(admin);
+        var (client, _) = await factory.SignedIn();
+        using var _ = client;
+
+        // Added in the opposite order of the lodges' creation.
+        await client.PutAsync($"/favorites/lodges/{second.Id}", null, TestRun.Token);
+        await client.PutAsync($"/favorites/lodges/{first.Id}", null, TestRun.Token);
+
+        Assert.Equal([second.Id, first.Id], (await client.GetFromJsonAsync<Guid[]>("/favorites/lodges", TestRun.Token))!);
     }
 }
