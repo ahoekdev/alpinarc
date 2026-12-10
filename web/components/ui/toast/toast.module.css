@@ -1,14 +1,19 @@
+/* Spans the screen, so a toast can grow to its text's width before it wraps. */
 .viewport {
   position: fixed;
   right: var(--space-3);
   bottom: var(--space-3);
+  left: var(--space-3);
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: var(--space-2);
-  width: min(20rem, calc(100vw - 2 * var(--space-3)));
+  /* Clicks beside a toast go to the page underneath. */
+  pointer-events: none;
 }
 
 .toast {
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -44,8 +49,14 @@
   }
 }
 
+/* An <h2>, but body-sized, and cut off with "…" after two lines. */
 .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
+  font-size: inherit;
   font-weight: bold;
 }
 
