@@ -12,9 +12,15 @@ export default defineConfig({
       httpClient: "fetch",
       clean: true,
       formatter: "prettier",
-      // Relative, so every call goes to this origin and the rewrite in next.config.ts.
-      baseUrl: "/api",
+      // Resolved per call: the browser goes to /api (the rewrite in next.config.ts),
+      // the server straight to API_URL.
+      baseUrl: {
+        runtime: "apiBaseUrl",
+        imports: [{ name: "apiBaseUrl", importPath: "../base-url" }],
+      },
       override: {
+        // Keys must not embed the base URL, which differs between server and browser.
+        query: { useOperationIdAsQueryKey: true },
         fetch: {
           includeHttpResponseReturnType: false,
           forceSuccessResponse: true,

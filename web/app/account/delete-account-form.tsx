@@ -15,7 +15,6 @@ import {
   DeleteAccountBody,
   deleteAccountBodyPasswordMax,
 } from "@/lib/api/__generated__/index.zod";
-import { clearSession } from "@/lib/auth/session";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 
 const DeleteAccountFormValues = DeleteAccountBody.extend({
@@ -31,7 +30,8 @@ export function DeleteAccountForm() {
     mutation: {
       onSuccess: async () => {
         router.push("/");
-        await clearSession(queryClient);
+        router.refresh();
+        await queryClient.resetQueries();
       },
     },
   });

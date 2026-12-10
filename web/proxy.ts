@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getGetCurrentUserUrl } from "@/lib/api/__generated__";
-import type { CurrentUserResponse } from "@/lib/api/__generated__/alpinarcApiV1.schemas";
+import { fetchCurrentUser } from "@/lib/auth/current-user";
 import {
   isProtectedPath,
   isSignedOutPath,
@@ -26,7 +25,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const user = await currentUser(request);
+  const user = await fetchCurrentUser(request.headers.get("cookie"));
 
   if (isSignedOutPath(pathname)) {
     if (user) {
@@ -51,37 +50,3 @@ export const config = {
     "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };
-
-/**
- * `GET /account/me` on the API, over the private network, with the browser's
- * cookie. `null` when signed out; `undefined` when the API can't answer, in
- * which case the page renders and the API decides on each request.
- */
-async function currentUser(
-  request: NextRequest,
-): Promise<CurrentUserResponse | null | undefined> {
-  const cookie = request.headers.get("cookie");
-  if (!cookie) {
-    return null;
-  }
-
-  try {
-    // The generated getCurrentUser() fetches a relative /api URL, which only
-    // works in the browser. Here the API is called directly, so its generated
-    // path loses the /api prefix, as the rewrite in next.config.ts does.
-    const path = getGetCurrentUserUrl().replace(/^\/api/, "");
-    const response = await fetch(`${process.env.API_URL}${path}`, {
-      headers: { cookie },
-      cache: "no-store",
-    });
-    if (response.status === 401) {
-      return null;
-    }
-    if (!response.ok) {
-      return undefined;
-    }
-    return (await response.json()) as CurrentUserResponse;
-  } catch {
-    return undefined;
-  }
-}
