@@ -26,9 +26,12 @@ export function DeleteButton({ kind, name, onDelete }: DeleteButtonProps) {
     setPending(true);
     try {
       await onDelete();
-      toastManager.add({ title: `${kind} '${name}' deleted` });
+      toastManager.add({
+        title: `${kind} '${name}' deleted`,
+        type: "success",
+      });
     } catch (error) {
-      toastManager.add({ title: problemMessage(error) });
+      toastManager.add({ title: problemMessage(error), type: "warning" });
     } finally {
       setPending(false);
     }

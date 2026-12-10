@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { Toast } from "@base-ui/react/toast";
 import styles from "./toast.module.css";
 
-/** Adds toasts: `toastManager.add({ title })`. */
+/** Adds toasts: `toastManager.add({ title, type })`, with `type` "success" or "warning" for its color. */
 export const useToastManager = Toast.useToastManager;
 
 /**
@@ -14,7 +14,7 @@ export const useToastManager = Toast.useToastManager;
  *
  * @example
  * const toastManager = useToastManager();
- * toastManager.add({ title: "Lodge deleted" });
+ * toastManager.add({ title: "Lodge deleted", type: "success" });
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   return (
