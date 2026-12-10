@@ -19,6 +19,8 @@ export default defineConfig({
         imports: [{ name: "apiBaseUrl", importPath: "../base-url" }],
       },
       override: {
+        // Keys must not embed the base URL, which differs between server and browser.
+        query: { useOperationIdAsQueryKey: true },
         fetch: {
           includeHttpResponseReturnType: false,
           forceSuccessResponse: true,
