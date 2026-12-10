@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { TitledPage } from "@/components/titled-page/titled-page";
+import { LoadingState } from "@/components/ui/state/loading-state";
+import { getListToursQueryOptions } from "@/lib/api/__generated__";
+import { createServerQueryClient } from "@/lib/api/server-query-client";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { AddTour } from "./components/add-tour";
-import { Container } from "@/components/ui/container/container";
-import { Page } from "@/components/ui/page/page";
-import { PageTitle } from "@/components/ui/page-title/page-title";
-import { Stack } from "@/components/ui/stack/stack";
 import { TourList } from "./components/tour-list";
 
 export const metadata: Metadata = {
@@ -12,14 +15,25 @@ export const metadata: Metadata = {
 
 export default function ToursPage() {
   return (
-    <Page>
-      <Container>
-        <Stack>
-          <PageTitle>Tours</PageTitle>
-          <AddTour />
-          <TourList />
-        </Stack>
-      </Container>
-    </Page>
+    <TitledPage title="Tours">
+      <Suspense fallback={<LoadingState entityName="tours" />}>
+        <Tours />
+      </Suspense>
+    </TitledPage>
+  );
+}
+
+async function Tours() {
+  const queryClient = createServerQueryClient();
+  const [user] = await Promise.all([
+    getCurrentUser(),
+    queryClient.query(getListToursQueryOptions()).catch(() => {}),
+  ]);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      {user?.isAdmin && <AddTour />}
+      <TourList />
+    </HydrationBoundary>
   );
 }

@@ -76,9 +76,9 @@ The API has user accounts (ASP.NET Core Identity), with a session cookie rather 
 
 In the web app, people sign up (`/register`), confirm their address from the emailed link (`/confirm-email`), log in (`/login`), reset a forgotten password (`/forgot-password`, `/reset-password`), and log out or delete their account (`/account`).
 
-- The session comes from `GET /api/account/me` (`useSession()` in `web/lib/auth/session.ts`). A 401 from it means signed out.
+- The session comes from `getCurrentUser()` in `web/lib/auth/current-user.ts`, read on the server behind `<Suspense>` and shared with `proxy.ts`. A 401 from `GET /api/account/me` means signed out.
 - `web/proxy.ts` checks `/account` on the server before they render, by calling the API's `/account/me` with the browser's cookie: signed out goes to `/login?returnTo=…`. It's an optimistic check: the API's `[Authorize]` is the real protection.
-- One 401 handler on the query client (`web/app/providers.tsx`) flips the session to signed out when any request gets a 401. On `/account` it also goes to the login page, which brings you back afterwards.
+- One 401 handler on the query client (`web/app/providers.tsx`) calls `router.refresh()` when any request gets a 401, so the server-rendered session UI updates. On `/account` it also goes to the login page, which brings you back afterwards.
 - `returnTo` only accepts a path on this site (starting with `/`, but not `//`), so it can't be used as an open redirect.
 
 `api/src/Alpinarc.Api/Alpinarc.Api.http` walks through the account endpoints.

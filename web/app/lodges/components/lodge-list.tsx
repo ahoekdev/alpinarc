@@ -21,13 +21,17 @@ import {
   useListLodges,
   useRemoveFavoriteLodge,
 } from "@/lib/api/__generated__";
-import { useSession } from "@/lib/auth/session";
 
 const entityName = "lodges";
 
-export function LodgeList() {
+export function LodgeList({
+  signedIn,
+  isAdmin,
+}: {
+  signedIn: boolean;
+  isAdmin: boolean;
+}) {
   const listLodges = useListLodges();
-  const session = useSession();
   const queryClient = useQueryClient();
   const deleteLodge = useDeleteLodge({
     mutation: {
@@ -39,7 +43,7 @@ export function LodgeList() {
   // hearts show once they have loaded.
   const listFavoriteLodges = useListFavoriteLodges({
     query: {
-      enabled: !!session.data && !!listLodges.data?.length,
+      enabled: signedIn && !!listLodges.data?.length,
       select: (ids) => new Set(ids),
     },
   });
@@ -62,9 +66,6 @@ export function LodgeList() {
         <ListItem key={lodge.id}>
           <ListItemContent>{lodge.name}</ListItemContent>
           <ListItemMeta>
-            <time dateTime={lodge.createdAt}>
-              {new Date(lodge.createdAt).toLocaleDateString()}
-            </time>
             {listFavoriteLodges.data && (
               <FavoriteLodgeButton
                 id={lodge.id}
@@ -72,7 +73,7 @@ export function LodgeList() {
                 pressed={listFavoriteLodges.data.has(lodge.id)}
               />
             )}
-            {session.data?.isAdmin && (
+            {isAdmin && (
               <DeleteButton
                 name={lodge.name}
                 dialogTitle={`Delete lodge '${lodge.name}'?`}

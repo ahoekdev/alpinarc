@@ -20,7 +20,7 @@
 
 ## Web code style
 
-- Keep a hook's result whole, in a const named after the hook without `use`, and read it with dot access: `const listLodges = useListLodges()`, then `listLodges.data` and `listLodges.isPending`; `const addFavoriteLodge = useAddFavoriteLodge()`, then `addFavoriteLodge.mutate(...)`; `const session = useSession()`; `const form = useForm(...)`, then `form.register`. No destructuring, so fields are never renamed and never mistaken for another hook's; ESLint enforces that part. React's `useState` and `useRef` are named for the value they hold.
+- Keep a hook's result whole, in a const named after the hook without `use`, and read it with dot access: `const listLodges = useListLodges()`, then `listLodges.data` and `listLodges.isPending`; `const addFavoriteLodge = useAddFavoriteLodge()`, then `addFavoriteLodge.mutate(...)`; `const form = useForm(...)`, then `form.register`. No destructuring, so fields are never renamed and never mistaken for another hook's; ESLint enforces that part. React's `useState` and `useRef` are named for the value they hold.
 
 ## Running the apps
 
