@@ -1,0 +1,9 @@
+/node_modules
+/dist
+/.output
+/.tanstack
+.env*
+!.env.example
+*.tsbuildinfo
+# orval output (regenerate with npm run generate:api)
+/src/lib/api/__generated__

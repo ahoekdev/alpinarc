@@ -8,6 +8,7 @@ A web application with a Next.js frontend and a .NET backend.
 |--------|----------|
 | `web/` | Next.js app (TypeScript, App Router, CSS Modules) |
 | `api/` | ASP.NET Core Web API (.NET 10, controllers) |
+| `start/` | Experiment: `web/` ported to TanStack Start, local only (see [start/README.md](start/README.md)) |
 
 Local services (Postgres, and Mailpit for email) run through Docker Compose.
 

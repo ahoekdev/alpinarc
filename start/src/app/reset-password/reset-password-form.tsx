@@ -1,0 +1,99 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useSearch } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button/button";
+import { Field } from "@/components/ui/field/field";
+import { Form } from "@/components/ui/form/form";
+import { Input } from "@/components/ui/input/input";
+import { useResetPassword } from "@/lib/api/__generated__";
+import {
+  ResetPasswordBody,
+  resetPasswordBodyNewPasswordMax,
+  resetPasswordBodyNewPasswordMin,
+} from "@/lib/api/__generated__/index.zod";
+import { applyServerErrors } from "@/lib/forms/apply-server-errors";
+
+// The user ID and code come from the link, so the form only has the password.
+const ResetPasswordFormValues = ResetPasswordBody.pick({ newPassword: true });
+type ResetPasswordFormValues = z.infer<typeof ResetPasswordFormValues>;
+
+export function ResetPasswordForm() {
+  const search = useSearch({ from: "/reset-password" });
+  const resetPassword = useResetPassword();
+  const form = useForm({
+    resolver: zodResolver(ResetPasswordFormValues),
+    defaultValues: { newPassword: "" },
+  });
+
+  const link = ResetPasswordBody.pick({ userId: true, code: true }).safeParse({
+    userId: search.userId,
+    code: search.code,
+  });
+
+  if (!link.success) {
+    return <InvalidLink />;
+  }
+
+  if (resetPassword.isSuccess) {
+    return (
+      <p role="status">
+        Your password is changed. You can now <Link to="/login">log in</Link>{" "}
+        with it.
+      </p>
+    );
+  }
+
+  function onSubmit({ newPassword }: ResetPasswordFormValues) {
+    if (!link.success) return;
+    resetPassword.mutate(
+      { data: { ...link.data, newPassword } },
+      // An invalid or expired code is reported under "code", which isn't a
+      // field here, so it shows as the form's error.
+      {
+        onError: (error) =>
+          applyServerErrors(error, form.setError, ["newPassword"]),
+      },
+    );
+  }
+
+  return (
+    <>
+      <Form
+        onSubmit={form.handleSubmit(onSubmit)}
+        error={form.formState.errors.root?.server?.message}
+      >
+        <Field
+          label={`New password (at least ${resetPasswordBodyNewPasswordMin} characters)`}
+          error={form.formState.errors.newPassword?.message}
+        >
+          <Input
+            type="password"
+            autoComplete="new-password"
+            minLength={resetPasswordBodyNewPasswordMin}
+            maxLength={resetPasswordBodyNewPasswordMax}
+            required
+            {...form.register("newPassword")}
+          />
+        </Field>
+        <Button type="submit" disabled={resetPassword.isPending}>
+          Set new password
+        </Button>
+      </Form>
+      {form.formState.errors.root?.server && (
+        <p>
+          <Link to="/forgot-password">Ask for a new reset link</Link>
+        </p>
+      )}
+    </>
+  );
+}
+
+function InvalidLink() {
+  return (
+    <p role="alert">
+      This link is invalid or has expired.{" "}
+      <Link to="/forgot-password">Ask for a new one</Link>.
+    </p>
+  );
+}

@@ -1,0 +1,50 @@
+/**
+ * The pages only signed-in users can open. The root route's beforeLoad guards them on the
+ * server, and the global 401 handler in `router.tsx` sends you to the
+ * login page from them.
+ */
+export const protectedPaths = ["/account"] as const;
+
+/**
+ * The pages for signed-out users. The root route's beforeLoad sends a signed-in user on to
+ * `returnTo` from them.
+ */
+export const signedOutPaths = ["/login", "/register"] as const;
+
+export function isProtectedPath(pathname: string): boolean {
+  return (protectedPaths as readonly string[]).includes(pathname);
+}
+
+export function isSignedOutPath(pathname: string): boolean {
+  return (signedOutPaths as readonly string[]).includes(pathname);
+}
+
+/**
+ * Where to go after logging in: `value` when it stays on `origin`, this
+ * site's own, and `/` otherwise, so the parameter can't be used as an open
+ * redirect. The value is resolved as the browser would resolve it: a string
+ * check alone misses values such as `/\t/evil.com`, because URL parsing drops
+ * tabs and newlines and reads `//evil.com`.
+ */
+export function safeReturnTo(
+  value: string | null | undefined,
+  origin: string,
+): string {
+  if (!value) {
+    return "/";
+  }
+  try {
+    const url = new URL(value, origin);
+    if (url.origin !== new URL(origin).origin) {
+      return "/";
+    }
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
+}
+
+/** The login page, with a way back to `path`. */
+export function loginUrl(path: string): string {
+  return `/login?${new URLSearchParams({ returnTo: path })}`;
+}
